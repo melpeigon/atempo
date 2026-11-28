@@ -2,11 +2,13 @@
 
 const pantallaCalendario = document.querySelector("#pantalla-calendario");
 const tituloMesCalendario = document.querySelector("#mes-calendario");
+const anoCalendario = document.querySelector("#ano-calendario");
 const cuadriculaCalendario = document.querySelector("#cuadricula-calendario");
 const botonMesAnterior = document.querySelector("#boton-mes-anterior");
 const botonMesSiguiente = document.querySelector("#boton-mes-siguiente");
 const seccionActividadesDia = document.querySelector("#actividades-dia-calendario");
 const tituloActividadesDia = document.querySelector("#titulo-actividades-dia");
+const numeroActividadesDia = document.querySelector("#numero-actividades-dia");
 const listaActividadesDia = document.querySelector("#lista-actividades-dia");
 const botonAnadirActividadDia = document.querySelector("#boton-anadir-actividad-dia");
 botonAnadirActividadDia.disabled = false;
@@ -52,8 +54,12 @@ function mostrarMes() {
 
   tituloMesCalendario.textContent = fechaCalendario.toLocaleDateString("es-ES", {
     month: "long",
-    year: "numeric",
   });
+  anoCalendario.textContent = ano;
+  tituloMesCalendario.setAttribute("aria-label", fechaCalendario.toLocaleDateString("es-ES", {
+    month: "long",
+    year: "numeric",
+  }));
 
   cuadriculaCalendario.replaceChildren();
 
@@ -182,6 +188,12 @@ function mostrarMes() {
 function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
   listaActividadesDia.replaceChildren();
   mensajeInicialCalendario.hidden = true;
+  fechaSeleccionadaCalendario = convertirFechaAFormatoInput(fechaDia);
+  const actividadesOrdenadas = actividadesDelDia
+    .filter(actividad => personas.some(persona => persona.id === actividad.personaId))
+    .slice()
+    .sort((a, b) => (a.hora || "99:99").localeCompare(b.hora || "99:99"));
+  numeroActividadesDia.textContent = `${actividadesOrdenadas.length} ${actividadesOrdenadas.length === 1 ? "plan" : "planes"}`;
 
   tituloActividadesDia.textContent = fechaDia.toLocaleDateString("es-ES", {
     weekday: "long",
@@ -189,7 +201,7 @@ function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
     month: "long",
   });
 
-  if (actividadesDelDia.length === 0) {
+  if (actividadesOrdenadas.length === 0) {
     const mensajeDiaVacio = document.createElement("p");
     mensajeDiaVacio.classList.add("mensaje-dia-vacio");
     mensajeDiaVacio.textContent =
@@ -197,7 +209,7 @@ function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
     listaActividadesDia.append(mensajeDiaVacio);
   }
 
-  for (const actividad of actividadesDelDia) {
+  for (const actividad of actividadesOrdenadas) {
     const personaActividad = personas.find(function (persona) {
       return persona.id === actividad.personaId;
     });
@@ -210,6 +222,23 @@ function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
     tarjetaActividad.classList.add("tarjeta-actividad-dia");
     tarjetaActividad.type = "button";
 
+    const horarioActividad = document.createElement("span");
+    horarioActividad.classList.add("horario-actividad-dia");
+    const horaInicio = document.createElement("span");
+    horaInicio.textContent = actividad.hora || "Sin hora";
+    horarioActividad.append(horaInicio);
+    if (actividad.horaFin) {
+      const horaFin = document.createElement("span");
+      horaFin.classList.add("hora-fin-actividad-dia");
+      horaFin.textContent = `– ${actividad.horaFin}`;
+      horarioActividad.append(horaFin);
+    }
+
+    const puntoActividad = document.createElement("span");
+    puntoActividad.classList.add("punto-actividad-dia");
+    puntoActividad.style.backgroundColor = personaActividad.color;
+    puntoActividad.setAttribute("aria-hidden", "true");
+
     const iconoActividad = document.createElement("div");
     iconoActividad.classList.add("icono-actividad-dia");
     iconoActividad.style.backgroundColor = personaActividad.color;
@@ -219,6 +248,7 @@ function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
     imagenActividad.alt = "";
 
     const informacionActividad = document.createElement("div");
+    informacionActividad.classList.add("informacion-actividad-dia");
 
     const nombreActividad = document.createElement("p");
     nombreActividad.classList.add("nombre-actividad-dia");
@@ -226,14 +256,11 @@ function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
 
     const datosActividad = document.createElement("p");
     datosActividad.classList.add("datos-actividad-dia");
-    const horarioActividad = actividad.horaFin
-      ? `${actividad.hora}–${actividad.horaFin}`
-      : actividad.hora;
-    datosActividad.textContent = `${horarioActividad} · ${personaActividad.nombre}`;
+    datosActividad.textContent = personaActividad.nombre;
 
     iconoActividad.append(imagenActividad);
     informacionActividad.append(nombreActividad, datosActividad);
-    tarjetaActividad.append(iconoActividad, informacionActividad);
+    tarjetaActividad.append(horarioActividad, puntoActividad, iconoActividad, informacionActividad);
 
     tarjetaActividad.addEventListener("click", function () {
       seccionActividadesDia.hidden = true;

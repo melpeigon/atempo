@@ -53,18 +53,6 @@
   font-size: 15px;
 }
 
-.bienvenida .bienvenida-cuenta {
-  max-width: 100%;
-  margin-top: 5px;
-  overflow-wrap: anywhere;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.bienvenida .bienvenida-cuenta[hidden] {
-  display: none;
-}
-
 .bienvenida time {
   display: block;
   margin-top: 6px;
@@ -177,7 +165,9 @@
   display: grid;
   place-items: center;
   overflow: visible;
+  border: 0;
   border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(80 65 82 / 12%);
 }
 
 .insignia-perfil-compartido {
@@ -276,6 +266,231 @@
   background: rgba(255, 255, 255, 0.58);
 }
 
+/* REDISEÑO INICIAL: superficies por zonas (en pruebas locales) */
+:root {
+  --fondo-zona-personas-inicio: var(--crema);
+  --fondo-tarjeta-hoy: var(--crema);
+}
+
+#pantalla-inicio {
+  padding: 0 28px;
+  background: #ffffff;
+}
+
+#pantalla-inicio > .logo {
+  margin: 0 -28px;
+  padding: 26px 28px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+}
+
+#pantalla-inicio > .logo img {
+  width: min(220px, 68%);
+}
+
+/* Mantener el botón del menú en su posición anterior dentro de la cabecera */
+#pantalla-inicio > .logo .boton-abrir-menu {
+  top: 36px;
+  right: 28px;
+}
+
+#pantalla-inicio > .bienvenida {
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#pantalla-inicio > .bienvenida h1 {
+  margin: 0;
+  font-size: clamp(30px, 8vw, 38px);
+  line-height: 1.12;
+  background: var(--degradado);
+   background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  
+}
+
+#pantalla-inicio > .bienvenida #bienvenida-mensaje {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  background: linear-gradient(105deg, #806887, #9c6372);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.zona-personas-inicio {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  margin: 20px -28px 0;
+  padding: 24px 28px 0;
+  background: var(--fondo-zona-personas-inicio);
+  border-radius: 60px 60px 0 0;
+  box-shadow: 0 -4px 10px rgb(80 65 82 / 14%);
+}
+
+.zona-personas-inicio > .agenda {
+  margin-top: 0;
+}
+
+.calendario-horizontal {
+  width: 100%;
+  margin: 18px 0 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.calendario-horizontal::-webkit-scrollbar {
+  display: none;
+}
+
+.dias-calendario-horizontal {
+  width: 100%;
+  min-width: 268px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  gap: 5px;
+  padding: 0 2px;
+}
+
+.boton-dia-calendario-horizontal {
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ciruela);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nombre-dia-calendario-horizontal {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.numero-dia-calendario-horizontal {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 78%);
+  color: var(--ciruela);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.boton-dia-calendario-horizontal[aria-pressed="true"] .numero-dia-calendario-horizontal {
+  background: var(--degradado);
+  color: var(--ciruela);
+  font-weight: 700;
+  transform: scale(1.06);
+}
+
+.boton-dia-calendario-horizontal:focus-visible {
+  outline: 2px solid var(--ciruela);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.zona-personas-inicio > .planes-hoy {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  margin: 16px -28px 0;
+  padding: 24px 40px calc(120px + env(safe-area-inset-bottom));
+  border-radius: 60px 60px 0 0;
+  background: var(--fondo-tarjeta-hoy);
+  box-shadow: 0 -4px 10px rgb(80 65 82 / 14%);
+}
+
+.carrusel-planes-dias {
+  display: flex;
+  gap: 14px;
+  margin: 0 -40px 0 0;
+  padding: 0 0 12px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.carrusel-planes-dias::-webkit-scrollbar {
+  display: none;
+}
+
+.tarjeta-dia-agenda {
+  flex: 0 0 calc(100% - 56px);
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgb(80 65 82 / 12%);
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 5px 16px rgb(80 65 82 / 6%);
+  scroll-snap-align: start;
+}
+
+.cabecera-dia-siguiente {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cabecera-dia-siguiente h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.cabecera-dia-siguiente span {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.tarjeta-dia-agenda .lista-actividades-hoy {
+  margin-top: 0;
+}
+
+.tarjeta-dia-agenda .tarjeta-actividad {
+  background: var(--crema);
+}
+
+.tarjeta-dia-agenda .tarjeta-actividad-pasada {
+  background: rgb(252 249 245 / 58%);
+}
+
 .tarjeta-actividad-pasada .icono-actividad,
 .tarjeta-actividad-pasada .separador-actividad {
   opacity: 0.55;
@@ -312,8 +527,8 @@
 }
 
 .icono-actividad img {
-  width: 30px;
-  height: 30px;
+  width: 60%;
+  height: 60%;
   object-fit: contain;
 }
 

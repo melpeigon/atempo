@@ -122,6 +122,18 @@ const nombresDiasSemana = [
 const numeroPlanesHoy = document.querySelector("#numero-planes-hoy");
 const mensajeSinPlanes = document.querySelector("#mensaje-sin-planes");
 const listaActividadesHoy = document.querySelector("#lista-actividades-hoy");
+const diasCalendarioHorizontal = document.querySelector("#dias-calendario-horizontal");
+const tituloPlanesHoy = document.querySelector("#titulo-planes-hoy");
+const carruselPlanesDias = document.querySelector("#carrusel-planes-dias");
+const tituloDiaSiguiente = document.querySelector("#titulo-dia-siguiente");
+const numeroPlanesDiaSiguiente = document.querySelector("#numero-planes-dia-siguiente");
+const mensajeSinPlanesSiguiente = document.querySelector("#mensaje-sin-planes-siguiente");
+const listaActividadesSiguiente = document.querySelector("#lista-actividades-siguiente");
+
+let temporizadorDesplazamientoPlanes = null;
+
+let fechaAgendaSeleccionada = new Date();
+fechaAgendaSeleccionada.setHours(0, 0, 0, 0);
 
 // Elementos de la ficha de actividad
 
@@ -233,17 +245,28 @@ function obtenerProximaFechaActividad(actividad) {
   return null;
 }
 
-function obtenerActividadesDeHoy() {
-  const hoy = new Date();
-  const actividadesDeHoy = actividades.filter(function (actividad) {
-    return actividadOcurreEnFecha(actividad, hoy);
+function obtenerActividadesDeFecha(fecha) {
+  return actividades.filter(function (actividad) {
+    return actividadOcurreEnFecha(actividad, fecha);
   });
-
-  return actividadesDeHoy;
 }
 
-function actividadYaHaPasadoHoy(actividad) {
+function actividadYaHaPasadoEnFecha(actividad, fecha) {
   if (!actividad.hora) {
+    return false;
+  }
+
+  const fechaSeleccionada = new Date(fecha);
+  fechaSeleccionada.setHours(0, 0, 0, 0);
+
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+
+  if (fechaSeleccionada < hoy) {
+    return true;
+  }
+
+  if (fechaSeleccionada > hoy) {
     return false;
   }
 
@@ -252,6 +275,83 @@ function actividadYaHaPasadoHoy(actividad) {
     `${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")}`;
 
   return actividad.hora < horaActual;
+}
+
+function esMismoDia(fechaA, fechaB) {
+  return convertirFechaAFormatoInput(fechaA) === convertirFechaAFormatoInput(fechaB);
+}
+
+function renderizarCalendarioHorizontal() {
+  if (!diasCalendarioHorizontal) {
+    return;
+  }
+
+  diasCalendarioHorizontal.replaceChildren();
+
+  const inicioSemana = new Date(fechaAgendaSeleccionada);
+  const diasDesdeLunes = (inicioSemana.getDay() + 6) % 7;
+  inicioSemana.setDate(inicioSemana.getDate() - diasDesdeLunes);
+
+  for (let indiceDia = 0; indiceDia < 7; indiceDia++) {
+    const fechaDia = new Date(inicioSemana);
+    fechaDia.setDate(inicioSemana.getDate() + indiceDia);
+
+    const botonDia = document.createElement("button");
+    botonDia.type = "button";
+    botonDia.className = "boton-dia-calendario-horizontal";
+    botonDia.setAttribute("aria-pressed", String(esMismoDia(fechaDia, fechaAgendaSeleccionada)));
+    botonDia.setAttribute(
+      "aria-label",
+      fechaDia.toLocaleDateString("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })
+    );
+
+    if (esMismoDia(fechaDia, fechaAgendaSeleccionada)) {
+      botonDia.classList.add("dia-calendario-horizontal-seleccionado");
+    }
+
+    const nombreDia = document.createElement("span");
+    nombreDia.className = "nombre-dia-calendario-horizontal";
+    nombreDia.textContent = fechaDia
+      .toLocaleDateString("es-ES", { weekday: "short" })
+      .replace(".", "");
+
+    const numeroDia = document.createElement("span");
+    numeroDia.className = "numero-dia-calendario-horizontal";
+    numeroDia.textContent = String(fechaDia.getDate());
+
+    botonDia.append(nombreDia, numeroDia);
+    botonDia.addEventListener("click", function () {
+      fechaAgendaSeleccionada = new Date(fechaDia);
+      fechaAgendaSeleccionada.setHours(0, 0, 0, 0);
+      renderizarCalendarioHorizontal();
+      renderizarActividadesDeHoy();
+    });
+
+    diasCalendarioHorizontal.append(botonDia);
+  }
+}
+
+function actualizarTituloPlanesHoy() {
+  if (!tituloPlanesHoy) {
+    return;
+  }
+
+  const hoy = new Date();
+  let titulo = "Hoy";
+
+  if (!esMismoDia(fechaAgendaSeleccionada, hoy)) {
+    titulo = fechaAgendaSeleccionada.toLocaleDateString("es-ES", {
+      weekday: "long",
+      day: "numeric",
+    });
+    titulo = titulo.charAt(0).toLocaleUpperCase("es-ES") + titulo.slice(1);
+  }
+
+  tituloPlanesHoy.textContent = titulo;
 }
 
 function formatearFechaActividad(fecha) {
@@ -500,26 +600,91 @@ function volverDesdeActividad() {
   history.back();
 }
 
-function renderizarActividadesDeHoy() {
-  const actividadesDeHoy = obtenerActividadesDeHoy();
+function crearTarjetaActividad(actividad, fechaActividad) {
+  const personaActividad = personas.find(function (persona) {
+    return persona.id === actividad.personaId;
+  });
 
-  listaActividadesHoy.replaceChildren();
-
-  if (actividadesDeHoy.length === 0) {
-    mensajeSinPlanes.hidden = false;
-  } else {
-    mensajeSinPlanes.hidden = true;
+  if (!personaActividad) {
+    return null;
   }
 
-  if (actividadesDeHoy.length === 1) {
-    numeroPlanesHoy.textContent = "1 Plan";
-  } else {
-    numeroPlanesHoy.textContent = `${actividadesDeHoy.length} Planes`;
+  const tarjetaActividad = document.createElement("button");
+  tarjetaActividad.type = "button";
+  tarjetaActividad.classList.add("tarjeta-actividad");
+
+  const actividadHaPasado = actividadYaHaPasadoEnFecha(actividad, fechaActividad);
+  if (actividadHaPasado) {
+    tarjetaActividad.classList.add("tarjeta-actividad-pasada");
   }
 
-  actividadesDeHoy.sort(function (primeraActividad, segundaActividad) {
-    const primeraHaPasado = actividadYaHaPasadoHoy(primeraActividad);
-    const segundaHaPasado = actividadYaHaPasadoHoy(segundaActividad);
+  tarjetaActividad.addEventListener("click", function () {
+    abrirFichaActividad(
+      actividad.id,
+      "inicio",
+      true,
+      convertirFechaAFormatoInput(fechaActividad)
+    );
+  });
+
+  const bloqueHora = document.createElement("div");
+  bloqueHora.classList.add("bloque-hora-actividad");
+
+  const horaActividad = document.createElement("time");
+  horaActividad.classList.add("hora-actividad");
+  horaActividad.dateTime = actividad.hora;
+  horaActividad.textContent = actividad.horaFin
+    ? `${actividad.hora}–${actividad.horaFin}`
+    : actividad.hora;
+
+  const nombrePersonaActividad = document.createElement("span");
+  nombrePersonaActividad.classList.add("nombre-persona-actividad");
+  nombrePersonaActividad.textContent = personaActividad.nombre;
+  bloqueHora.append(horaActividad, nombrePersonaActividad);
+
+  const separadorActividad = document.createElement("div");
+  separadorActividad.classList.add("separador-actividad");
+
+  const contenedorIconoActividad = document.createElement("div");
+  contenedorIconoActividad.classList.add("icono-actividad");
+  contenedorIconoActividad.style.backgroundColor = personaActividad.color;
+
+  const iconoActividad = document.createElement("img");
+  iconoActividad.src = rutasIconosActividades[actividad.actividad];
+  iconoActividad.alt = "";
+  contenedorIconoActividad.append(iconoActividad);
+
+  const informacionActividad = document.createElement("div");
+  informacionActividad.classList.add("informacion-actividad");
+
+  const tituloActividad = document.createElement("h3");
+  tituloActividad.textContent = obtenerNombreActividad(actividad);
+  informacionActividad.append(tituloActividad);
+
+  if (actividad.recordatorio !== "") {
+    const recordatorioActividad = document.createElement("p");
+    recordatorioActividad.textContent = actividad.recordatorio;
+    informacionActividad.append(recordatorioActividad);
+  }
+
+  tarjetaActividad.append(
+    bloqueHora,
+    separadorActividad,
+    contenedorIconoActividad,
+    informacionActividad
+  );
+
+  return tarjetaActividad;
+}
+
+function renderizarContenidoDia(fecha, lista, mensaje) {
+  const actividadesDelDia = obtenerActividadesDeFecha(fecha);
+  lista.replaceChildren();
+  mensaje.hidden = actividadesDelDia.length !== 0;
+
+  actividadesDelDia.sort(function (primeraActividad, segundaActividad) {
+    const primeraHaPasado = actividadYaHaPasadoEnFecha(primeraActividad, fecha);
+    const segundaHaPasado = actividadYaHaPasadoEnFecha(segundaActividad, fecha);
 
     if (primeraHaPasado !== segundaHaPasado) {
       return primeraHaPasado ? 1 : -1;
@@ -528,106 +693,99 @@ function renderizarActividadesDeHoy() {
     return primeraActividad.hora.localeCompare(segundaActividad.hora);
   });
 
-  const hayActividadesPasadas = actividadesDeHoy.some(actividadYaHaPasadoHoy);
+  const hayActividadesPasadas = actividadesDelDia.some(function (actividad) {
+    return actividadYaHaPasadoEnFecha(actividad, fecha);
+  });
   let grupoMostrado = null;
 
-  for (const actividad of actividadesDeHoy) {
-    const personaActividad = personas.find(function (persona) {
-      return persona.id === actividad.personaId;
-    });
-
-    if (!personaActividad) {
-      continue;
-    }
-
-    const actividadHaPasado = actividadYaHaPasadoHoy(actividad);
+  for (const actividad of actividadesDelDia) {
+    const actividadHaPasado = actividadYaHaPasadoEnFecha(actividad, fecha);
     const grupoActividad = actividadHaPasado ? "pasadas" : "proximas";
 
     if (hayActividadesPasadas && grupoActividad !== grupoMostrado) {
       const tituloGrupo = document.createElement("p");
       tituloGrupo.classList.add("titulo-grupo-actividades");
-      tituloGrupo.textContent = actividadHaPasado
-        ? "Ya han pasado"
-        : "Próximos planes";
+      tituloGrupo.textContent = actividadHaPasado ? "Ya han pasado" : "Próximos planes";
 
       if (actividadHaPasado) {
         tituloGrupo.classList.add("titulo-actividades-pasadas");
       }
 
-      listaActividadesHoy.append(tituloGrupo);
+      lista.append(tituloGrupo);
       grupoMostrado = grupoActividad;
     }
 
-    const tarjetaActividad = document.createElement("button");
-    tarjetaActividad.type = "button";
-    tarjetaActividad.classList.add("tarjeta-actividad");
-
-    if (actividadHaPasado) {
-      tarjetaActividad.classList.add("tarjeta-actividad-pasada");
+    const tarjetaActividad = crearTarjetaActividad(actividad, fecha);
+    if (tarjetaActividad) {
+      lista.append(tarjetaActividad);
     }
+  }
 
-    tarjetaActividad.addEventListener("click", function () {
-      abrirFichaActividad(
-        actividad.id,
-        "inicio",
-        true,
-        convertirFechaAFormatoInput(new Date())
-      );
+  return actividadesDelDia.length;
+}
+
+function textoContadorPlanes(cantidad) {
+  return cantidad === 1 ? "1 Plan" : `${cantidad} Planes`;
+}
+
+function renderizarActividadesDeHoy() {
+  actualizarTituloPlanesHoy();
+
+  const fechaDiaSiguiente = new Date(fechaAgendaSeleccionada);
+  fechaDiaSiguiente.setDate(fechaDiaSiguiente.getDate() + 1);
+
+  const cantidadPlanesHoy = renderizarContenidoDia(
+    fechaAgendaSeleccionada,
+    listaActividadesHoy,
+    mensajeSinPlanes
+  );
+  const cantidadPlanesSiguiente = renderizarContenidoDia(
+    fechaDiaSiguiente,
+    listaActividadesSiguiente,
+    mensajeSinPlanesSiguiente
+  );
+
+  numeroPlanesHoy.textContent = textoContadorPlanes(cantidadPlanesHoy);
+  numeroPlanesDiaSiguiente.textContent = textoContadorPlanes(cantidadPlanesSiguiente);
+
+  if (esMismoDia(fechaAgendaSeleccionada, new Date())) {
+    mensajeSinPlanes.textContent = "Todavía no hay planes. Cuando añadas una actividad, aparecerá aquí.";
+    tituloDiaSiguiente.textContent = "Mañana";
+    mensajeSinPlanesSiguiente.textContent = "Mañana está despejado.";
+  } else {
+    mensajeSinPlanes.textContent = "Todavía no hay planes para este día.";
+    const textoFechaSiguiente = fechaDiaSiguiente.toLocaleDateString("es-ES", {
+      weekday: "long",
+      day: "numeric",
     });
+    tituloDiaSiguiente.textContent = textoFechaSiguiente.charAt(0).toLocaleUpperCase("es-ES")
+      + textoFechaSiguiente.slice(1);
+    mensajeSinPlanesSiguiente.textContent = "No hay planes para este día.";
+  }
 
-    const bloqueHora = document.createElement("div");
-    bloqueHora.classList.add("bloque-hora-actividad");
-
-    const horaActividad = document.createElement("time");
-    horaActividad.classList.add("hora-actividad");
-    horaActividad.dateTime = actividad.hora;
-    horaActividad.textContent = actividad.horaFin
-      ? `${actividad.hora}–${actividad.horaFin}`
-      : actividad.hora;
-
-    const nombrePersonaActividad = document.createElement("span");
-    nombrePersonaActividad.classList.add("nombre-persona-actividad");
-    nombrePersonaActividad.textContent = personaActividad.nombre;
-
-    bloqueHora.append(horaActividad, nombrePersonaActividad);
-
-    const separadorActividad = document.createElement("div");
-    separadorActividad.classList.add("separador-actividad");
-
-    const contenedorIconoActividad = document.createElement("div");
-    contenedorIconoActividad.classList.add("icono-actividad");
-    contenedorIconoActividad.style.backgroundColor = personaActividad.color;
-
-    const iconoActividad = document.createElement("img");
-    iconoActividad.src = rutasIconosActividades[actividad.actividad];
-    iconoActividad.alt = "";
-
-    contenedorIconoActividad.append(iconoActividad);
-
-    const informacionActividad = document.createElement("div");
-    informacionActividad.classList.add("informacion-actividad");
-
-    const tituloActividad = document.createElement("h3");
-    tituloActividad.textContent = obtenerNombreActividad(actividad);
-
-    informacionActividad.append(tituloActividad);
-
-    if (actividad.recordatorio !== "") {
-      const recordatorioActividad = document.createElement("p");
-      recordatorioActividad.textContent = actividad.recordatorio;
-      informacionActividad.append(recordatorioActividad);
-    }
-
-    tarjetaActividad.append(
-      bloqueHora,
-      separadorActividad,
-      contenedorIconoActividad,
-      informacionActividad
-    );
-
-    listaActividadesHoy.append(tarjetaActividad);
+  if (carruselPlanesDias) {
+    carruselPlanesDias.scrollLeft = 0;
   }
 }
+
+carruselPlanesDias?.addEventListener("scroll", function () {
+  window.clearTimeout(temporizadorDesplazamientoPlanes);
+  temporizadorDesplazamientoPlanes = window.setTimeout(function () {
+    const tarjetaSiguiente = carruselPlanesDias.children[1];
+    if (!tarjetaSiguiente) {
+      return;
+    }
+
+    const inicioTarjetaSiguiente = tarjetaSiguiente.offsetLeft - carruselPlanesDias.offsetLeft;
+    if (carruselPlanesDias.scrollLeft < inicioTarjetaSiguiente * 0.45) {
+      return;
+    }
+
+    fechaAgendaSeleccionada.setDate(fechaAgendaSeleccionada.getDate() + 1);
+    renderizarCalendarioHorizontal();
+    renderizarActividadesDeHoy();
+  }, 140);
+});
 
 function eliminarActividadSeleccionada() {
   const indiceActividad = actividades.findIndex(function (actividad) {
@@ -679,5 +837,6 @@ function eliminarActividadSeleccionada() {
 botonVolverActividad.addEventListener("click", volverDesdeActividad);
 botonEliminarActividad.addEventListener("click", eliminarActividadSeleccionada);
 
+renderizarCalendarioHorizontal();
 renderizarActividadesDeHoy();
 setInterval(renderizarActividadesDeHoy, 60000);

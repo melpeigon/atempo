@@ -16,64 +16,50 @@ const rutasIconos = {
 };
 // Devolver fecha actual //
 
-const fechaHoy = document.querySelector("#fecha-hoy");
 const tituloBienvenida = document.querySelector("#bienvenida-titulo");
-const bienvenidaCuenta = document.querySelector("#bienvenida-cuenta");
 const mensajeBienvenida = document.querySelector("#bienvenida-mensaje");
 
 
 const ahora = new Date();
-const fechaBonita = ahora.toLocaleDateString("es-ES", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-
-fechaHoy.textContent = fechaBonita;
-
 function mostrarBienvenidaDelDia() {
   const hora = ahora.getHours();
-  let bienvenidas;
+  let mensajes;
 
   if (hora < 13) {
-    bienvenidas = [
-      { titulo: "Buenos días.", mensaje: "Vamos a por el día, a tu ritmo." },
-      { titulo: "Hola, familia.", mensaje: "Hoy puede ser un día precioso. ¡Vamos a por él! 💜" },
-      { titulo: "Empezamos un nuevo día.", mensaje: "Aquí tienes lo importante de hoy." },
-      { titulo: "Hoy puede ser un día maravilloso.", mensaje: "Ojalá hoy te regale algo bonito." },
+    mensajes = [
+      "Vamos a por el día, a tu ritmo.",
+      "Hoy puede ser un día precioso. ¡Vamos a por él! 💜",
+      "Aquí tienes lo importante de hoy.",
+      "Ojalá hoy te regale algo bonito.",
     ];
   } else if (hora < 20) {
-    bienvenidas = [
-      { titulo: "Buenas tardes.", mensaje: "Seguimos, sin prisa y con lo importante a mano." },
-      { titulo: "Hola de nuevo.", mensaje: "Así va lo que queda del día." },
-      { titulo: "Seguimos a vuestro ritmo.", mensaje: "Un vistazo y a continuar." },
-      { titulo: "¡A comernos la tarde!", mensaje: "Aquí tienes los planes que quedan." },
+    mensajes = [
+      "Seguimos, sin prisa y con lo importante a mano.",
+      "Así va lo que queda del día.",
+      "Un vistazo y a continuar.",
+      "Aquí tienes los planes que quedan.",
     ];
   } else {
-    bienvenidas = [
-      { titulo: "Buenas noches.", mensaje: "Un último vistazo y a descansar." },
-      { titulo: "El día va terminando.", mensaje: "Lo de mañana puede esperar un poquito." },
-      { titulo: "Hora de bajar el ritmo.", mensaje: "Aquí sigue todo, cuando lo necesites." },
-      { titulo: "Objetivo del día conseguido.", mensaje: "Revisa lo necesario y deja descansar la cabeza." },
+    mensajes = [
+      "Un último vistazo y a descansar.",
+      "Lo de mañana puede esperar un poquito.",
+      "Aquí sigue todo, cuando lo necesites.",
+      "Revisa lo necesario y deja descansar la cabeza.",
     ];
   }
 
   const inicioAno = new Date(ahora.getFullYear(), 0, 0);
   const numeroDiaAno = Math.floor((ahora - inicioAno) / 86400000);
-  const bienvenidaElegida = bienvenidas[numeroDiaAno % bienvenidas.length];
+  const mensajeElegido = mensajes[numeroDiaAno % mensajes.length];
 
-  tituloBienvenida.textContent = bienvenidaElegida.titulo;
-  mensajeBienvenida.textContent = bienvenidaElegida.mensaje;
+  mensajeBienvenida.textContent = mensajeElegido;
 }
 
 mostrarBienvenidaDelDia();
 
 function actualizarBienvenidaUsuario(nombre) {
-  if (!bienvenidaCuenta) return;
-
-  bienvenidaCuenta.textContent = nombre ? `Hola, ${nombre}` : "";
-  bienvenidaCuenta.hidden = !nombre;
+  const nombreVisible = nombre && !nombre.includes("@") ? nombre.trim() : "";
+  tituloBienvenida.textContent = nombreVisible ? `Hola, ${nombreVisible}.` : "Hola.";
 }
 
 function crearInsigniaCompartida() {
