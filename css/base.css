@@ -28,6 +28,7 @@ body {
   min-height: 100dvh;
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   color: var(--ciruela);
   background: #6d6b6a;
@@ -53,6 +54,7 @@ a {
 
 .app-shell {
   width: min(100%, 440px);
+  min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
   padding: 36px 28px 20px;

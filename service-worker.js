@@ -1,4 +1,4 @@
-const NOMBRE_CACHE = "atempo-v98";
+const NOMBRE_CACHE = "atempo-v99";
 
 const ARCHIVOS_PRINCIPALES = [
   "./",
@@ -7,7 +7,8 @@ const ARCHIVOS_PRINCIPALES = [
   "./bienvenida.html",
   "./manifest.json",
   "./css/base.css",
-  "./css/inicio.css",
+  "./css/base.css?v=20261204-1",
+  "./css/inicio.css?v=20261204-1",
   "./css/fichas.css",
   "./css/formularios.css",
   "./css/calendario.css",
