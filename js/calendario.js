@@ -13,6 +13,110 @@ const listaActividadesDia = document.querySelector("#lista-actividades-dia");
 const botonAnadirActividadDia = document.querySelector("#boton-anadir-actividad-dia");
 botonAnadirActividadDia.disabled = false;
 const mensajeInicialCalendario = document.querySelector("#mensaje-inicial-calendario");
+const fondoPanelDia = document.querySelector("#fondo-panel-dia");
+const cabeceraPanelDia = document.querySelector("#cabecera-panel-dia");
+const asaPanelDia = document.querySelector("#asa-panel-dia");
+let estadoPaginaPanelDia = null;
+let temporizadorPanelDia = null;
+let arrastrePanelDia = null;
+let ignorarToquePanelHasta = 0;
+
+function abrirPanelDia() {
+  clearTimeout(temporizadorPanelDia);
+  if (!estadoPaginaPanelDia) {
+    const propiedades = ["position", "top", "left", "right", "width", "overflow"];
+    const fondo = [...pantallaCalendario.querySelectorAll(
+      ".cabecera-calendario, .navegacion-calendario, .cuerpo-calendario, .mensaje-inicial-calendario"
+    )];
+    estadoPaginaPanelDia = {
+      x: window.scrollX,
+      y: window.scrollY,
+      estilos: Object.fromEntries(propiedades.map(nombre => [nombre, document.body.style[nombre]])),
+      foco: cuadriculaCalendario.querySelector(".dia-calendario-seleccionado"),
+      fondo: fondo.map(elemento => [elemento, elemento.inert]),
+    };
+    Object.assign(document.body.style, {
+      position: "fixed", top: `-${estadoPaginaPanelDia.y}px`,
+      left: "0", right: "0", width: "100%", overflow: "hidden",
+    });
+    fondo.forEach(elemento => { elemento.inert = true; });
+  }
+  arrastrePanelDia = null;
+  seccionActividadesDia.style.removeProperty("--arrastre-panel-dia");
+  seccionActividadesDia.classList.remove("panel-dia-cerrando", "panel-dia-arrastrando");
+  fondoPanelDia.hidden = false;
+  seccionActividadesDia.hidden = false;
+  // Establece la posición inicial antes de animar la entrada.
+  void seccionActividadesDia.offsetHeight;
+  seccionActividadesDia.classList.add("panel-dia-abierto");
+  listaActividadesDia.scrollTop = 0;
+  asaPanelDia.focus({ preventScroll: true });
+}
+
+function cerrarPanelDia({ inmediato = false, devolverFoco = true } = {}) {
+  clearTimeout(temporizadorPanelDia);
+  arrastrePanelDia = null;
+  seccionActividadesDia.classList.remove("panel-dia-abierto", "panel-dia-arrastrando");
+  seccionActividadesDia.style.removeProperty("--arrastre-panel-dia");
+  fondoPanelDia.hidden = true;
+  if (estadoPaginaPanelDia) {
+    const estado = estadoPaginaPanelDia;
+    estadoPaginaPanelDia = null;
+    Object.assign(document.body.style, estado.estilos);
+    estado.fondo.forEach(([elemento, inert]) => { elemento.inert = inert; });
+    window.scrollTo({ left: estado.x, top: estado.y, behavior: "instant" });
+    if (devolverFoco && !pantallaCalendario.hidden) {
+      estado.foco?.focus({ preventScroll: true });
+    }
+  }
+  const finalizar = () => {
+    seccionActividadesDia.hidden = true;
+    seccionActividadesDia.classList.remove("panel-dia-cerrando");
+  };
+  if (inmediato || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finalizar();
+  } else if (!seccionActividadesDia.hidden) {
+    seccionActividadesDia.classList.add("panel-dia-cerrando");
+    temporizadorPanelDia = setTimeout(finalizar, 280);
+  }
+}
+
+cabeceraPanelDia.addEventListener("click", () => {
+  if (performance.now() >= ignorarToquePanelHasta) cerrarPanelDia();
+});
+cabeceraPanelDia.addEventListener("pointerdown", evento => {
+  if (!evento.isPrimary || evento.button !== 0) return;
+  arrastrePanelDia = { id: evento.pointerId, y: evento.clientY, distancia: 0, movido: false };
+  cabeceraPanelDia.setPointerCapture(evento.pointerId);
+});
+cabeceraPanelDia.addEventListener("pointermove", evento => {
+  if (!arrastrePanelDia || arrastrePanelDia.id !== evento.pointerId) return;
+  const distancia = evento.clientY - arrastrePanelDia.y;
+  arrastrePanelDia.movido ||= Math.abs(distancia) > 6;
+  arrastrePanelDia.distancia = Math.max(0, distancia);
+  seccionActividadesDia.classList.add("panel-dia-arrastrando");
+  seccionActividadesDia.style.setProperty("--arrastre-panel-dia", `${arrastrePanelDia.distancia}px`);
+});
+function terminarArrastrePanelDia(evento) {
+  if (!arrastrePanelDia || arrastrePanelDia.id !== evento.pointerId) return;
+  const arrastre = arrastrePanelDia;
+  arrastrePanelDia = null;
+  if (arrastre.movido) ignorarToquePanelHasta = performance.now() + 500;
+  seccionActividadesDia.classList.remove("panel-dia-arrastrando");
+  seccionActividadesDia.style.removeProperty("--arrastre-panel-dia");
+  const umbral = Math.min(100, seccionActividadesDia.clientHeight * 0.2);
+  if (evento.type === "pointerup" && arrastre.distancia >= umbral) cerrarPanelDia();
+}
+cabeceraPanelDia.addEventListener("pointerup", terminarArrastrePanelDia);
+cabeceraPanelDia.addEventListener("pointercancel", terminarArrastrePanelDia);
+cabeceraPanelDia.addEventListener("lostpointercapture", terminarArrastrePanelDia);
+fondoPanelDia.addEventListener("click", () => cerrarPanelDia());
+document.addEventListener("keydown", evento => {
+  if (evento.key === "Escape" && estadoPaginaPanelDia && !document.querySelector("dialog[open]")) {
+    evento.preventDefault();
+    cerrarPanelDia();
+  }
+});
 
 const mensajesDiaSinPlanes = [
   "Hoy no hay planes. Quizá sea un buen día para darte un capricho 💜",
@@ -134,48 +238,26 @@ function mostrarMes() {
         continue;
       }
 
-      const botonActividad = document.createElement("button");
-      botonActividad.classList.add("icono-actividad-calendario");
-      botonActividad.type = "button";
-      botonActividad.style.backgroundColor = personaActividad.color;
-      botonActividad.setAttribute(
-        "aria-label",
-        `${obtenerNombreActividad(actividad)} de ${personaActividad.nombre}`
-      );
+      const iconoActividad = document.createElement("span");
+      iconoActividad.classList.add("icono-actividad-calendario");
+      iconoActividad.style.backgroundColor = personaActividad.color;
+      iconoActividad.setAttribute("aria-hidden", "true");
 
       const imagenActividad = document.createElement("img");
       imagenActividad.src = rutasIconosActividades[actividad.actividad];
       imagenActividad.alt = "";
 
-      botonActividad.append(imagenActividad);
-
-      botonActividad.addEventListener("click", function (evento) {
-        evento.stopPropagation();
-        pantallaCalendario.hidden = true;
-        abrirFichaActividad(
-          actividad.id,
-          "calendario",
-          true,
-          convertirFechaAFormatoInput(fechaDia)
-        );
-      });
-
-      iconosDia.append(botonActividad);
+      iconoActividad.append(imagenActividad);
+      iconosDia.append(iconoActividad);
     }
 
     if (actividadesDelDia.length > 2) {
       const numeroActividadesOcultas = actividadesDelDia.length - 2;
-      const indicadorMasActividades = document.createElement("button");
+      const indicadorMasActividades = document.createElement("span");
 
       indicadorMasActividades.classList.add("mas-actividades-calendario");
-      indicadorMasActividades.type = "button";
       indicadorMasActividades.textContent = `+${numeroActividadesOcultas}`;
-
-      indicadorMasActividades.addEventListener("click", function (evento) {
-        evento.stopPropagation();
-        seleccionarDiaCalendario(casillaDia, fechaDia);
-        mostrarActividadesDelDia(fechaDia, actividadesDelDia);
-      });
+      indicadorMasActividades.setAttribute("aria-hidden", "true");
 
       iconosDia.append(indicadorMasActividades);
     }
@@ -263,7 +345,7 @@ function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
     tarjetaActividad.append(horarioActividad, puntoActividad, iconoActividad, informacionActividad);
 
     tarjetaActividad.addEventListener("click", function () {
-      seccionActividadesDia.hidden = true;
+      cerrarPanelDia({ inmediato: true, devolverFoco: false });
       pantallaCalendario.hidden = true;
       abrirFichaActividad(
         actividad.id,
@@ -276,15 +358,11 @@ function mostrarActividadesDelDia(fechaDia, actividadesDelDia) {
     listaActividadesDia.append(tarjetaActividad);
   }
 
-  seccionActividadesDia.hidden = false;
-  seccionActividadesDia.scrollIntoView({
-    behavior: "smooth",
-    block: "start",
-  });
+  abrirPanelDia();
 }
 
 function ocultarActividadesDelDia() {
-  seccionActividadesDia.hidden = true;
+  cerrarPanelDia({ inmediato: true, devolverFoco: false });
   listaActividadesDia.replaceChildren();
 }
 
@@ -310,6 +388,7 @@ botonAnadirActividadDia.addEventListener("click", function () {
     return;
   }
 
+  cerrarPanelDia({ inmediato: true, devolverFoco: false });
   abrirEmergenteNuevaActividad(null, fechaSeleccionadaCalendario);
 });
 

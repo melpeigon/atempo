@@ -22,6 +22,7 @@ const botonEntrarInvitaciones = document.querySelector("#boton-entrar-invitacion
 const botonCrearCuentaInvitaciones = document.querySelector("#boton-crear-cuenta-invitaciones");
 const formularioCrearInvitacion = document.querySelector("#formulario-crear-invitacion");
 const selectorAgendaInvitaciones = document.querySelector("#agenda-invitaciones");
+const etiquetaAgendaInvitaciones = document.querySelector("#etiqueta-agenda-invitaciones");
 const correoInvitado = document.querySelector("#correo-invitado");
 const listaPerfilesInvitacion = document.querySelector("#lista-perfiles-invitacion");
 const casillaEdicionInvitacion = document.querySelector("#permite-editar-invitacion");
@@ -56,6 +57,7 @@ const botonConfirmarRetirada = document.querySelector("#boton-confirmar-retirada
 const textoOpcionConservar = document.querySelector("#texto-opcion-conservar");
 const panelPermisoPropio = document.querySelector("#panel-permiso-propio");
 const selectorAgendaPermisoPropio = document.querySelector("#agenda-permiso-propio");
+const etiquetaAgendaPermisoPropio = document.querySelector("#etiqueta-agenda-permiso-propio");
 const selectorAdultoPermisoPropio = document.querySelector("#adulto-permiso-propio");
 const casillaPermisoPropio = document.querySelector("#permite-editar-propio");
 const mensajePermisoPropio = document.querySelector("#mensaje-permiso-propio");
@@ -291,6 +293,9 @@ async function mostrarPanelPermisoPropio(usuario) {
   agendasCompartidasPropias.forEach((agenda) => {
     selectorAgendaPermisoPropio.add(new Option(agenda.nombre, agenda.id));
   });
+  const hayVariasAgendasCompartidas = agendasCompartidasPropias.length > 1;
+  etiquetaAgendaPermisoPropio.hidden = !hayVariasAgendasCompartidas;
+  selectorAgendaPermisoPropio.hidden = !hayVariasAgendasCompartidas;
   await cargarAdultosParaPermisoPropio();
   ocultarEstadoInvitaciones();
 }
@@ -579,9 +584,10 @@ async function mostrarPanelCrearInvitacion(usuario) {
     panelCrearInvitacion.hidden = false;
     panelAccesoInvitaciones.hidden = true;
     ocultarEstadoInvitaciones();
-    if (agendas.length === 1) {
-      selectorAgendaInvitaciones.disabled = true;
-    }
+    const hayVariasAgendas = agendas.length > 1;
+    etiquetaAgendaInvitaciones.hidden = !hayVariasAgendas;
+    selectorAgendaInvitaciones.hidden = !hayVariasAgendas;
+    selectorAgendaInvitaciones.disabled = !hayVariasAgendas;
   } catch (error) {
     console.error("No se pudieron cargar las agendas para invitar:", error);
     mostrarEstadoInvitaciones(

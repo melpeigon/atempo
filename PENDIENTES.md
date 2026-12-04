@@ -1,17 +1,17 @@
 # Pendientes de Atempo
 
-Última revisión: 16 de noviembre de 2026.
+Última revisión: 3 de diciembre de 2026.
 
 Este archivo es una hoja de ruta. Las tareas están ordenadas para terminar primero el funcionamiento principal de la aplicación y dejar las mejoras más grandes para después.
 
 ## Siguiente paso
 
-- [ ] Probar en móvil, con sesión iniciada, los enlaces del menú, las fichas, el botón «+» y el botón Atrás.
-- [ ] Cuando terminen las pruebas, decidir si la 1.6.0 se publica primero con un tester de confianza o se anuncia al grupo.
-- [ ] Actualizar el aviso de novedades de la versión 1.6.0 en el panel de administración antes de publicarla.
-- [ ] Fusionar la rama `codex/menu-inferior` con `master`, subirla a GitHub y crear el tag `v1.6.0` al confirmar el lanzamiento.
-- [ ] Siguiente actualización: definir una estética coherente y más cuidada para toda Atempo. Debatir primero tipografía, colores, espaciados, botones, tarjetas y formularios; preparar una dirección visual común antes de rediseñar pantallas.
-- [ ] Rediseñar la ficha de persona para ordenar el perfil, sus próximos planes y las acciones sin que parezcan pegadas al menú inferior.
+- [x] Aplicar una estética común a Hoy, Calendario, Personas, Compartir, Invitaciones, formularios y guía.
+- [x] Rediseñar la ficha de persona para ordenar el perfil y sus próximos planes.
+- [ ] Guardar los cambios con un commit, fusionar `codex/rediseno-calendario` con `master` y subirlos para probar la PWA publicada en el móvil.
+- [ ] Revisar desde la cuenta propia el desplazamiento de días, el calendario, las fichas, los formularios, Compartir, Invitaciones, el botón «+» y Atrás.
+- [ ] Comprobar con dos cuentas los permisos y las vistas de una agenda compartida en el nuevo diseño, cuando sea posible.
+- [ ] Si la revisión publicada va bien, crear el tag `v1.7.0` y preparar el aviso de novedades para los testers.
 
 - [x] Crear las tarjetas de las actividades de hoy.
 - [x] Ordenar las actividades de hoy por hora.
@@ -199,17 +199,25 @@ Este archivo es una hoja de ruta. Las tareas están ordenadas para terminar prim
 - [x] Probar que un perfil nuevo queda sin compartir hasta conceder el permiso, y que se oculta al retirarlo.
 - [x] Corregir la lectura de perfiles recién creados con la migración `049_creador_puede_ver_persona.sql`, sin compartirlos automáticamente.
 - [x] Actualizar `VERSION_ATEMPO`, la versión de caché, el número visible en el menú y la guía, `CHANGELOG.md` y el README para `1.5.0`.
-- [ ] Crear el commit de lanzamiento, subirlo a GitHub y crear el tag `v1.5.0`.
-- [ ] Publicar en el panel de administración el aviso de novedades para los testers.
+- [x] Crear el commit de lanzamiento de la 1.5.0.
+- [ ] Crear el tag `v1.5.0` si se quiere conservar este punto de publicación como referencia.
 
-## Versión 1.6.0 — en preparación
+## Versión 1.6.0 — en master
 
 - [x] Crear el menú inferior y conectarlo con Hoy, Calendario, Personas, Compartir y añadir actividad.
 - [x] Crear la pantalla Personas con perfiles, tipo, estado compartido y acceso a las fichas.
 - [x] Crear la pantalla Compartir con información de adultos y permisos por agenda.
 - [x] Actualizar la versión de la aplicación, las etiquetas visibles, la caché PWA, el README y el changelog.
-- [ ] Probar los flujos principales en un móvil con sesión iniciada.
-- [ ] Publicar la versión para testers y crear el tag `v1.6.0`.
+- [x] Probar los flujos principales del menú en un móvil con sesión iniciada.
+- [ ] Crear el tag `v1.6.0` si se quiere conservar este punto de publicación como referencia.
+
+## Versión 1.7.0 — en preparación
+
+- [x] Rediseñar las pantallas principales, fichas, formularios e invitaciones.
+- [x] Actualizar la versión visible, la caché PWA, la guía, el README y el changelog.
+- [ ] Guardar los cambios con un commit en la rama de rediseño y fusionarla con `master`.
+- [ ] Probar la versión publicada desde la propia cuenta antes de avisar a los testers.
+- [ ] Comunicar las novedades a los testers después de la prueba.
 
 ## Versión 1.1 — cierre de versión
 

@@ -17,17 +17,21 @@
 </head>
 
 <body>
-  <main class="pagina-invitaciones">
+  <main class="pagina-invitaciones app-shell">
     <a class="enlace-volver-atempo" id="enlace-volver-atempo" href="index.html">← Volver a Atempo</a>
 
-    <img class="logo-invitaciones" src="Branding/logos/SVG/logo oscuro.svg" alt="Atempo" />
-
-    <p class="ceja-invitaciones">Una agenda que se comparte</p>
-    <h1 id="titulo-invitaciones">Invitaciones</h1>
+    <header class="cabecera-invitaciones">
+      <span class="simbolo-invitaciones" aria-hidden="true">
+        <img src="Branding/iconos/SVG/símbolo-solo.svg" alt="" width="48" height="48" />
+        <span>I</span>
+      </span>
+      <h1 id="titulo-invitaciones">Invitaciones</h1>
+    </header>
     <p class="introduccion-invitaciones" id="introduccion-invitaciones">
       Comparte los planes de la familia con otro adulto, manteniendo sus agendas personales privadas.
     </p>
 
+    <div class="panel-invitaciones">
     <p class="estado-pagina-invitaciones" id="estado-cargando" role="status">Preparando…</p>
 
     <section class="tarjeta-invitaciones" id="panel-acceso" hidden aria-labelledby="titulo-acceso-invitaciones">
@@ -50,13 +54,17 @@
       </form>
     </section>
 
-    <section class="tarjeta-invitaciones" id="panel-crear-invitacion" hidden
+    <details class="tarjeta-invitaciones pestana-invitaciones" id="panel-crear-invitacion" hidden
       aria-labelledby="titulo-crear-invitacion">
-      <h2 id="titulo-crear-invitacion">Invita a otro adulto</h2>
-      <p>Generaremos un enlace personal para que puedas enviarlo por WhatsApp o por correo. Caduca a los 7 días.</p>
+      <summary>
+        <span class="texto-pestana-invitaciones">
+          <h2 id="titulo-crear-invitacion">Invita a otro adulto</h2>
+          <span>Generaremos un enlace personal para que puedas enviarlo por WhatsApp o por correo. Caduca a los 7 días.</span>
+        </span>
+      </summary>
 
       <form id="formulario-crear-invitacion">
-        <label for="agenda-invitaciones">Agenda que quieres compartir</label>
+        <label id="etiqueta-agenda-invitaciones" for="agenda-invitaciones">Agenda que quieres compartir</label>
         <select id="agenda-invitaciones" name="familia" required></select>
 
         <label for="correo-invitado">Correo de la persona invitada</label>
@@ -99,12 +107,16 @@
           El enlace solo se puede usar una vez y únicamente con el correo que has indicado.
         </p>
       </div>
-    </section>
+    </details>
 
-    <section class="tarjeta-invitaciones" id="panel-permisos-miembros" hidden
+    <details class="tarjeta-invitaciones pestana-invitaciones" id="panel-permisos-miembros" hidden
       aria-labelledby="titulo-permisos-miembros">
-      <h2 id="titulo-permisos-miembros">Perfiles compartidos</h2>
-      <p>Elige qué personas de tu agenda puede ver cada adulto que ya se ha unido.</p>
+      <summary>
+        <span class="texto-pestana-invitaciones">
+          <h2 id="titulo-permisos-miembros">Perfiles compartidos</h2>
+          <span>Elige qué personas de tu agenda puede ver cada adulto que ya se ha unido.</span>
+        </span>
+      </summary>
       <label for="miembro-permisos">Adulto</label>
       <select id="miembro-permisos"></select>
       <fieldset class="selector-perfiles-invitacion">
@@ -128,7 +140,7 @@
           Dejar de compartir agenda
         </button>
       </div>
-    </section>
+    </details>
     <p class="mensaje-invitaciones" id="mensaje-retirada-agenda" role="status" hidden></p>
 
     <dialog class="dialogo-retirada-agenda" id="dialogo-retirada-agenda" aria-labelledby="titulo-retirada-agenda">
@@ -154,19 +166,23 @@
       </div>
     </dialog>
 
-    <section class="tarjeta-invitaciones" id="panel-permiso-propio" hidden
+    <details class="tarjeta-invitaciones pestana-invitaciones" id="panel-permiso-propio" hidden
       aria-labelledby="titulo-permiso-propio">
-      <h2 id="titulo-permiso-propio">Tú decides sobre tus planes</h2>
-      <p>Elige si otro adulto de una agenda compartida puede editar las actividades compartidas que tú hayas creado.</p>
-      <label for="agenda-permiso-propio">Agenda compartida</label>
+      <summary>
+        <span class="texto-pestana-invitaciones">
+          <h2 id="titulo-permiso-propio">Quién puede editar mis planes</h2>
+          <span>Decide si el otro adulto puede editar los planes compartidos que tú añades.</span>
+        </span>
+      </summary>
+      <label id="etiqueta-agenda-permiso-propio" for="agenda-permiso-propio">Agenda compartida</label>
       <select id="agenda-permiso-propio"></select>
       <label for="adulto-permiso-propio">Adulto</label>
       <select id="adulto-permiso-propio"></select>
       <fieldset class="selector-perfiles-invitacion permiso-edicion-invitacion">
-        <legend>Edición de actividades</legend>
+        <legend>Permiso para editar</legend>
         <label class="opcion-perfil-invitacion">
           <input id="permite-editar-propio" type="checkbox" />
-          <span>Este adulto puede editar mis actividades compartidas</span>
+          <span>Puede editar los planes compartidos que yo añada</span>
         </label>
         <p class="ayuda-perfiles-invitacion">Solo podrá editar planes que hayas compartido en perfiles que puede ver. Tus actividades privadas seguirán siendo solo tuyas y no podrá borrar las que hayas creado.</p>
       </fieldset>
@@ -179,7 +195,7 @@
           Salir de esta agenda compartida
         </button>
       </div>
-    </section>
+    </details>
 
     <section class="tarjeta-invitaciones" id="panel-aceptar-invitacion" hidden
       aria-labelledby="titulo-aceptar-invitacion">
@@ -205,11 +221,12 @@
     <footer class="pie-invitaciones">
       <p>Vuestras agendas, a vuestro ritmo. 💜</p>
     </footer>
+    </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
-  <script src="js/invitaciones.js?v=20261029-3"></script>
+  <script src="js/invitaciones.js?v=20261203-1"></script>
 </body>
 
 </html>

@@ -4,9 +4,9 @@ Atempo es una agenda familiar pensada para aliviar la carga mental de recordar
 horarios, actividades y avisos. Cada persona tiene un color propio, y sus planes
 se muestran en la agenda diaria y en el calendario.
 
-Atempo está actualmente en fase de pruebas con testers. La versión estable
-publicada es la **1.5.0** y la **1.6.0** está en preparación en una rama local;
-todavía no está publicada para los testers.
+Atempo está actualmente en fase de pruebas con testers. La versión **1.6.0**
+está en `master`; el rediseño de la **1.7.0** se prepara en una rama local y aún
+no se ha publicado a los testers.
 
 ## Funciones principales
 
@@ -44,6 +44,7 @@ Branding/                   Logos, iconos y guía visual
 docs/                       Documentación técnica y funcional
 service-worker.js           Caché, PWA y recepción de notificaciones
 manifest.json               Identidad instalable de Atempo
+scripts/servidor-local.js   Servidor de desarrollo para probar desde el móvil
 PENDIENTES.md               Hoja de ruta
 CHANGELOG.md                Historial de versiones
 ```
@@ -53,8 +54,11 @@ CHANGELOG.md                Historial de versiones
 Atempo no necesita compilación ni `npm install`.
 
 1. Abre la carpeta del proyecto en Visual Studio Code.
-2. Inicia Live Server desde `index.html`.
-3. Abre la dirección local que muestre Live Server.
+2. Inicia Live Server desde `index.html` o, si tienes Node.js, ejecuta
+   `node scripts/servidor-local.js` desde la carpeta del proyecto.
+3. Abre la dirección local que muestre el servidor. Para revisar la interfaz en
+   el móvil, conecta ambos dispositivos a la misma red Wi-Fi y abre
+   `http://IP_DEL_ORDENADOR:5517/` si usas el servidor incluido.
 4. Para revisar el panel, abre `admin.html` con una cuenta incluida en la tabla
    `administradores`.
 

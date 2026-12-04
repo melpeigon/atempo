@@ -271,6 +271,7 @@ function marcarDiaDeFechaInicio() {
 }
 
 function abrirEmergenteNuevaActividad(idPersona = null, fechaPreseleccionada = null) {
+  document.querySelector("#acciones-eliminar-actividad").hidden = true;
 
   idActividadEnEdicion = null;
 
@@ -292,7 +293,7 @@ function abrirEmergenteNuevaActividad(idPersona = null, fechaPreseleccionada = n
   opcionCompartirActividad.hidden = true;
 
   tituloEmergenteActividad.textContent = "Añade una actividad";
-  botonGuardarActividad.textContent = "Guardar";
+  botonGuardarActividad.textContent = "Guardar actividad";
 
   ocultarErrorActividad();
   mostrarPersonasEnFormulario();
@@ -332,6 +333,11 @@ function editarActividadSeleccionada() {
   if (!actividadSeleccionada) {
     return;
   }
+  if (!puedeEditarActividadActual(actividadSeleccionada)) {
+    mostrarAviso("Plan de solo lectura", "No tienes permiso para editar este plan.");
+    return;
+  }
+  document.querySelector("#acciones-eliminar-actividad").hidden = !puedeBorrarActividadActual(actividadSeleccionada);
 
   idActividadEnEdicion = actividadSeleccionada.id;
 

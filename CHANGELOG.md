@@ -4,7 +4,26 @@ Este archivo recoge las novedades principales de cada versión. Las Releases de
 GitHub conservan el punto exacto del código publicado; este documento explica
 qué cambió entre versiones.
 
-## 1.6.0 — en preparación
+## 1.7.0 — en preparación
+
+### Añadido
+
+- En Hoy, una tira de días y tarjetas que permiten deslizar la agenda hacia los
+  días siguientes.
+- En Calendario, una ficha desplegable para consultar los planes de cualquier
+  día al tocar su casilla.
+- En Personas, fichas desplegables con los próximos planes de cada perfil,
+  agrupados por mes.
+
+### Mejorado
+
+- Diseño de Hoy, Calendario, Personas, Compartir e Invitaciones con una estética
+  común de superficies redondeadas, sombras y colores de Atempo.
+- Fichas de persona y actividad, formularios y guía de uso más claros en móvil.
+- Iconos y controles más coherentes entre pantallas; los permisos de las agendas
+  compartidas mantienen su funcionamiento anterior.
+
+## 1.6.0 — 16 de noviembre de 2026
 
 ### Añadido
 

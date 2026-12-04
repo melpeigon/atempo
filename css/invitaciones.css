@@ -1,73 +1,110 @@
-body {
-  min-height: 100vh;
-  display: block;
-  background: var(--crema);
-}
-
 .pagina-invitaciones {
-  width: min(100%, 520px);
+  width: min(100%, 440px);
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 24px clamp(20px, 6vw, 36px) 28px;
+  padding: 24px 20px 0;
   display: flex;
   flex-direction: column;
+  background: var(--white);
 }
 
 .enlace-volver-atempo {
   width: fit-content;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   color: var(--ciruela);
   font-size: 14px;
   text-decoration-color: var(--lila);
   text-underline-offset: 4px;
 }
 
-.logo-invitaciones {
-  width: min(190px, 58vw);
-  max-height: 76px;
-  margin: 36px auto 30px;
-  object-fit: contain;
+.cabecera-invitaciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
 }
-
-.ceja-invitaciones {
-  margin-bottom: 8px;
-  color: #76697a;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
+.simbolo-invitaciones {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(36px, 11vw, 48px);
+  aspect-ratio: 1;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6vw, 28px);
+  line-height: 1;
 }
+.simbolo-invitaciones img,
+.simbolo-invitaciones > span { grid-area: 1 / 1; }
+.simbolo-invitaciones img { width: 100%; height: 100%; object-fit: contain; }
 
-.pagina-invitaciones > h1 {
-  font-size: clamp(30px, 8vw, 38px);
-  text-align: center;
+.cabecera-invitaciones h1 {
+  margin: 0;
+  font-size: clamp(26px, 8vw, 36px);
 }
 
 .introduccion-invitaciones {
   max-width: 380px;
-  margin: 12px auto 24px;
+  margin: 16px 0 28px;
   color: #756d76;
   font-size: 15px;
   line-height: 1.55;
-  text-align: center;
+}
+
+.panel-invitaciones {
+  flex: 1;
+  min-width: 0;
+  margin-inline: -20px;
+  padding: 28px 16px calc(28px + env(safe-area-inset-bottom));
+  border-radius: 60px 60px 0 0;
+  background: var(--crema);
+  box-shadow: 0 -4px 10px rgb(80 65 82 / 14%);
 }
 
 .tarjeta-invitaciones {
-  padding: clamp(20px, 5vw, 28px);
-  border: 1px solid color-mix(in srgb, var(--lila) 42%, var(--gris));
-  border-radius: 24px;
-  background: rgb(255 255 255 / 78%);
-  box-shadow: 0 12px 34px rgb(80 65 82 / 9%);
+  position: relative;
+  min-width: 0;
+  padding: 26px 18px 38px;
+  border: 1px solid rgb(80 65 82 / 14%);
+  border-radius: 40px;
+  background: var(--white);
+  box-shadow: 0 -4px 10px rgb(80 65 82 / 14%);
 }
 
-.tarjeta-invitaciones + .tarjeta-invitaciones {
-  margin-top: 16px;
+.tarjeta-invitaciones:not([hidden]) ~ .tarjeta-invitaciones:not([hidden]) {
+  margin-top: -18px;
 }
 
 .tarjeta-invitaciones h2 {
   margin-bottom: 8px;
   font-size: 24px;
 }
+
+.pestana-invitaciones:not([open]) { padding-bottom: 26px; }
+.pestana-invitaciones > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.pestana-invitaciones > summary::-webkit-details-marker { display: none; }
+.texto-pestana-invitaciones {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+.texto-pestana-invitaciones h2 { margin: 0; }
+.texto-pestana-invitaciones > span {
+  color: #756d76;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pestana-invitaciones[open] > summary { margin-bottom: 16px; }
+.pestana-invitaciones > summary:focus-visible { outline: 2px solid var(--ciruela); outline-offset: 4px; }
 
 .tarjeta-invitaciones > p {
   margin-bottom: 20px;
@@ -80,6 +117,10 @@ body {
   display: grid;
   gap: 9px;
 }
+
+.tarjeta-invitaciones form > * { min-width: 0; }
+.tarjeta-invitaciones[hidden] { display: none; }
+.tarjeta-invitaciones select[hidden] { display: none; }
 
 .tarjeta-invitaciones label {
   margin-top: 7px;
@@ -95,9 +136,11 @@ body {
   border: 1px solid var(--gris);
   border-radius: 12px;
   color: var(--ciruela);
-  background: var(--white);
+  background-color: var(--white);
   font: inherit;
+  font-size: 16px;
 }
+.tarjeta-invitaciones select { padding-right: 40px; }
 
 .tarjeta-invitaciones input:focus-visible,
 .tarjeta-invitaciones select:focus-visible {
@@ -165,6 +208,7 @@ body {
 }
 
 .opcion-perfil-invitacion input {
+  flex-shrink: 0;
   width: 18px;
   min-height: 18px;
   margin: 0;
@@ -200,7 +244,11 @@ body {
 .boton-principal-invitaciones {
   margin-top: 12px;
   background: var(--degradado);
+  color: var(--white);
 }
+
+.boton-principal-invitaciones:active,
+.boton-secundario-invitaciones:active { transform: scale(0.98); }
 
 #boton-guardar-permisos,
 #boton-guardar-permiso-propio {
@@ -396,16 +444,4 @@ body {
   color: #756d76;
   font-size: 13px;
   text-align: center;
-}
-
-@media (min-width: 600px) {
-  body {
-    background: linear-gradient(135deg, #f7f0f7, var(--crema) 55%, #fff5f0);
-  }
-
-  .pagina-invitaciones {
-    min-height: 100vh;
-    padding-top: 32px;
-    padding-bottom: 36px;
-  }
 }

@@ -1,4 +1,4 @@
-const NOMBRE_CACHE = "atempo-v96";
+const NOMBRE_CACHE = "atempo-v97";
 
 const ARCHIVOS_PRINCIPALES = [
   "./",
@@ -29,11 +29,12 @@ const ARCHIVOS_PRINCIPALES = [
   "./js/datos-supabase.js",
   "./js/novedades.js",
   "./js/autenticacion.js",
-  "./js/invitaciones.js?v=20261029-3",
+  "./js/invitaciones.js?v=20261203-1",
   "./js/bienvenida.js",
   "./js/actividades.js",
   "./js/formulario-actividades.js",
   "./js/calendario.js",
+  "./js/panel-persona.js",
   "./js/menu-inferior.js",
   "./js/compartir.js",
   "./js/menu.js",

@@ -374,19 +374,18 @@ function formatearFechaActividad(fecha) {
   });
 }
 
-function crearDatoFichaActividad(rutaIcono, texto, clase) {
+function crearDatoFichaActividad(etiqueta, texto, clase) {
   const datoFichaActividad = document.createElement("div");
   datoFichaActividad.classList.add("dato-ficha-actividad", clase);
 
-  const iconoDatoActividad = document.createElement("img");
-  iconoDatoActividad.src = rutaIcono;
-  iconoDatoActividad.alt = "";
+  const etiquetaDatoActividad = document.createElement("dt");
+  etiquetaDatoActividad.textContent = etiqueta;
 
-  const textoDatoActividad = document.createElement("p");
+  const textoDatoActividad = document.createElement("dd");
   textoDatoActividad.textContent = texto;
 
   datoFichaActividad.append(
-    iconoDatoActividad,
+    etiquetaDatoActividad,
     textoDatoActividad
   );
 
@@ -466,7 +465,6 @@ function abrirFichaActividad(
   const puedeEditar = puedeEditarActividadActual(actividadSeleccionada);
   const puedeBorrar = puedeBorrarActividadActual(actividadSeleccionada);
   botonEditarActividad.hidden = !puedeEditar;
-  botonEliminarActividad.hidden = !puedeBorrar;
   mensajePermisoActividad.hidden = puedeEditar;
   if (puedeEditar && !puedeBorrar) {
     mensajePermisoActividad.textContent = "Puedes editar este plan compartido. Solo quien lo creó puede eliminarlo.";
@@ -509,24 +507,24 @@ function abrirFichaActividad(
   );
 
   cabeceraFichaActividad.append(
-    tituloFichaActividad,
-    iconoFichaActividad
+    iconoFichaActividad,
+    tituloFichaActividad
   );
 
-  const horarioFichaActividad = document.createElement("div");
+  const horarioFichaActividad = document.createElement("dl");
   horarioFichaActividad.classList.add("horario-ficha-actividad");
 
   const fechaParaMostrar =
     fechaOcurrenciaFichaActividad || actividadSeleccionada.fecha;
 
   const fechaFichaActividad = crearDatoFichaActividad(
-    "Branding/iconos/SVG/dia.svg",
+    "Fecha",
     formatearFechaActividad(fechaParaMostrar),
     "fecha-ficha-actividad"
   );
 
   const horaFichaActividad = crearDatoFichaActividad(
-    "Branding/iconos/SVG/hora.svg",
+    "Horario",
     actividadSeleccionada.horaFin
       ? `${actividadSeleccionada.hora}–${actividadSeleccionada.horaFin}`
       : actividadSeleccionada.hora,
@@ -550,13 +548,13 @@ function abrirFichaActividad(
   }
 
   const recurrenciaFichaActividad = crearDatoFichaActividad(
-    "Branding/iconos/SVG/recurrente.svg",
+    "Se repite",
     textoRecurrencia,
     "recurrencia-ficha-actividad"
   );
 
   const avisoFichaActividad = crearDatoFichaActividad(
-    "Branding/iconos/SVG/recordatorio.svg",
+    "Aviso",
     obtenerTextoAvisoActividad(actividadSeleccionada),
     "aviso-ficha-actividad"
   );
@@ -573,17 +571,19 @@ function abrirFichaActividad(
     horarioFichaActividad
   );
 
-  if (actividadSeleccionada.recordatorio !== "") {
+  if (actividadSeleccionada.recordatorio?.trim()) {
     const recordatorioFichaActividad = crearDatoFichaActividad(
-      "Branding/iconos/SVG/recordatorio.svg",
+      "Notas",
       actividadSeleccionada.recordatorio,
       "recordatorio-ficha-actividad"
     );
 
-    contenidoFichaActividad.append(recordatorioFichaActividad);
+    horarioFichaActividad.append(recordatorioFichaActividad);
   }
 
   pantallaInicio.hidden = true;
+  cerrarPanelPersona();
+  pantallaPersonasDesdeApp.hidden = true;
   fichaPersona.hidden = true;
   fichaActividad.hidden = false;
 
@@ -788,8 +788,9 @@ carruselPlanesDias?.addEventListener("scroll", function () {
 });
 
 function eliminarActividadSeleccionada() {
+  if (idActividadEnEdicion === null) return;
   const indiceActividad = actividades.findIndex(function (actividad) {
-    return actividad.id === idActividadSeleccionada;
+    return actividad.id === idActividadEnEdicion;
   });
 
   if (indiceActividad === -1) {
@@ -797,6 +798,10 @@ function eliminarActividadSeleccionada() {
   }
 
   const actividadSeleccionada = actividades[indiceActividad];
+  if (!puedeBorrarActividadActual(actividadSeleccionada)) {
+    mostrarAviso("No puedes eliminar este plan", "Solo quien creó esta actividad puede eliminarla.");
+    return;
+  }
   const nombreActividad = obtenerNombreActividad(actividadSeleccionada);
 
   abrirConfirmacion(
@@ -824,6 +829,8 @@ function eliminarActividadSeleccionada() {
         return;
       }
 
+      cerrarEmergenteNuevaActividad();
+      idActividadEnEdicion = null;
       actividades.splice(indiceActividad, 1);
 
       renderizarActividadesDeHoy();

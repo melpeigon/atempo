@@ -198,26 +198,44 @@
 
   <!-- PANTALLA PERSONAS -->
   <section class="pantalla-personas app-shell" id="pantalla-personas" aria-labelledby="titulo-personas" hidden>
-    <h1 id="titulo-personas">Personas</h1>
+    <header class="cabecera-personas">
+      <div class="titulo-con-simbolo-personas">
+        <span class="simbolo-personas" aria-hidden="true">
+          <img src="Branding/iconos/SVG/símbolo-solo.svg" alt="" width="48" height="48">
+          <span>P</span>
+        </span>
+        <h1 id="titulo-personas">Personas</h1>
+      </div>
+      <button class="boton-anadir-persona-lista" id="boton-anadir-persona-lista" type="button">
+        <span aria-hidden="true">+</span>
+        Añadir persona
+      </button>
+    </header>
 
-    <button class="boton-anadir-persona-lista" id="boton-anadir-persona-lista" type="button">
-      <span aria-hidden="true">+</span>
-      Añadir persona
-    </button>
-
-    <div class="lista-personas-completa" id="lista-personas-completa" aria-label="Personas de tu agenda"></div>
+    <div class="panel-personas">
+      <div class="lista-personas-completa" id="lista-personas-completa" aria-label="Personas de tu agenda"></div>
+    </div>
   </section>
 
   <!-- PANTALLA COMPARTIR -->
   <section class="pantalla-compartir app-shell" id="pantalla-compartir" aria-labelledby="titulo-compartir" hidden>
-    <h1 id="titulo-compartir">Compartir</h1>
+    <header class="cabecera-compartir">
+      <div class="titulo-con-simbolo-compartir">
+        <span class="simbolo-compartir" aria-hidden="true">
+          <img src="Branding/iconos/SVG/símbolo-solo.svg" alt="" width="48" height="48">
+          <span>C</span>
+        </span>
+        <h1 id="titulo-compartir">Compartir</h1>
+      </div>
+      <a class="boton-compartir-agenda" href="invitaciones.html">
+        <span aria-hidden="true">+</span> Compartir agenda
+      </a>
+    </header>
     <p class="introduccion-compartir">
       Comparte los planes de la familia con otro adulto y configura qué puede ver y hacer.
     </p>
 
-    <a class="boton-compartir-agenda" href="invitaciones.html">Compartir agenda</a>
-
-    <section class="adultos-con-acceso" aria-labelledby="titulo-adultos-con-acceso">
+    <section class="adultos-con-acceso panel-compartir" aria-labelledby="titulo-adultos-con-acceso">
       <h2 id="titulo-adultos-con-acceso">Compartes la agenda con</h2>
       <div id="lista-adultos-compartidos" aria-live="polite">
         <p id="estado-adultos-compartidos" role="status">Cargando permisos…</p>
@@ -227,13 +245,8 @@
 
   <!-- FICHA PERSONA -->
 
-  <section class="ficha-persona app-shell" id="ficha-persona" aria-labelledby="titulo-ficha-persona" hidden>
-    <button class="boton-volver" id="boton-volver-inicio" type="button">
-      ← Volver
-    </button>
-
-    <h1 id="titulo-ficha-persona">Ficha de persona</h1>
-
+  <section class="ficha-persona ficha-persona-integrada" id="ficha-persona" hidden>
+    <div class="interior-panel-persona">
     <div id="contenido-ficha-persona"></div>
     <button class="boton-anadir-actividad-persona" id="boton-anadir-actividad-persona" type="button">
       + Añadir actividad
@@ -241,24 +254,29 @@
 
     <div class="botones-ficha-persona">
       <button class="boton-editar-persona" id="boton-editar-persona" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15l-1 5Z" />
+        </svg>
         Editar persona
       </button>
-
-      <button class="boton-eliminar-persona" id="boton-eliminar-persona" type="button">
-        Eliminar persona
-      </button>
+    </div>
     </div>
   </section>
 
   <!-- FICHA ACTIVIDAD -->
 
   <section class="ficha-actividad app-shell" id="ficha-actividad" aria-labelledby="titulo-ficha-actividad" hidden>
-    <button class="boton-volver" id="boton-volver-actividad" type="button">
-      ← Volver
-    </button>
-
-    <h1 id="titulo-ficha-actividad">Ficha de actividad</h1>
-
+    <header class="cabecera-pagina-actividad">
+      <div class="titulo-pagina-actividad">
+        <span class="simbolo-ficha-actividad" aria-hidden="true">
+          <img src="Branding/iconos/SVG/símbolo-solo.svg" alt="" width="48" height="48">
+          <span>A</span>
+        </span>
+        <h1 id="titulo-ficha-actividad">Actividad</h1>
+      </div>
+      <button class="boton-volver" id="boton-volver-actividad" type="button">← Volver</button>
+    </header>
+    <div class="panel-ficha-actividad">
     <div id="contenido-ficha-actividad"></div>
     <p class="mensaje-permiso-actividad" id="mensaje-permiso-actividad" role="status" hidden>
       Puedes consultar este plan, pero solo quien lo creó puede editarlo o eliminarlo.
@@ -266,12 +284,12 @@
 
     <div class="botones-ficha-actividad">
       <button class="boton-editar-actividad" id="boton-editar-actividad" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15l-1 5Z" />
+        </svg>
         Editar actividad
       </button>
-
-      <button class="boton-eliminar-actividad" id="boton-eliminar-actividad" type="button">
-        Eliminar actividad
-      </button>
+    </div>
     </div>
   </section>
 
@@ -320,9 +338,15 @@
         Toca un día y descubre qué planes os esperan.
       </p>
 
+      <div class="fondo-panel-dia" id="fondo-panel-dia" aria-hidden="true" hidden></div>
       <section class="actividades-dia-calendario" id="actividades-dia-calendario" aria-labelledby="titulo-actividades-dia"
         hidden>
-        <h2 id="titulo-actividades-dia"></h2>
+        <div class="cabecera-panel-dia" id="cabecera-panel-dia">
+          <button class="asa-panel-dia" id="asa-panel-dia" type="button" aria-label="Cerrar los planes del día y volver al calendario">
+            <span aria-hidden="true"></span>
+          </button>
+          <h2 id="titulo-actividades-dia"></h2>
+        </div>
         <div class="resumen-actividades-dia">
           <p id="numero-actividades-dia" aria-live="polite"></p>
           <button class="boton-anadir-actividad-dia" id="boton-anadir-actividad-dia" type="button">
@@ -390,23 +414,23 @@
     </header>
 
     <div class="contenido-guia">
-      <section class="bloque-guia">
-        <h2>Cada persona, su color</h2>
+      <details class="bloque-guia" open>
+        <summary><h2>Cada persona, su color</h2></summary>
         <p>
           Crea una persona para cada miembro de la familia. Su color te ayudará a reconocer sus planes con solo echar
           un vistazo.
         </p>
-      </section>
+      </details>
 
-      <section class="bloque-guia">
-        <h2>Apúntalo una vez</h2>
+      <details class="bloque-guia">
+        <summary><h2>Apúntalo una vez</h2></summary>
         <p>
           Elige la persona, la actividad, la fecha y la hora. Añade una nota si hay algo más que quieras tener a mano.
         </p>
-      </section>
+      </details>
 
-      <section class="bloque-guia">
-        <h2>¿Una vez o se repite?</h2>
+      <details class="bloque-guia">
+        <summary><h2>¿Una vez o se repite?</h2></summary>
         <p>
           Elige puntual para un solo día, semanal para días fijos, mensual para el mismo día de cada mes o anual para
           cumpleaños y fechas especiales.
@@ -419,46 +443,57 @@
         <p class="nota-guia">
           Si una actividad semanal tiene horarios diferentes, crea una actividad para cada horario.
         </p>
-      </section>
+      </details>
 
-      <section class="bloque-guia">
-        <h2>Hoy a mano. Lo demás, en el calendario.</h2>
+      <details class="bloque-guia">
+        <summary><h2>Hoy a mano. Lo demás, en el calendario.</h2></summary>
         <p>
-          En Inicio encontrarás las actividades de hoy ordenadas por hora. En el calendario podrás moverte entre meses
-          y pulsar cada icono para ver sus detalles.
+          En Hoy encontrarás los planes del día ordenados por hora y podrás deslizar para ver los días siguientes. En el calendario podrás moverte entre meses
+          y tocar cualquier parte de un día para ver sus planes. Desde esa lista puedes abrir cada actividad.
         </p>
 
         <p class="nota-guia">
           El icono representa la actividad y su color indica a qué persona pertenece.
         </p>
-      </section>
+      </details>
 
-      <section class="bloque-guia">
-        <h2>Avisos sin ruido</h2>
+      <details class="bloque-guia">
+        <summary><h2>Avisos sin ruido</h2></summary>
         <p>
           Elige avisos para actividades concretas, un resumen diario o un poquito de ambos. Tú decides cuánto quieres
           que Atempo te cuente.
         </p>
-      </section>
+      </details>
 
-      <section class="bloque-guia bloque-guia-primeros-pasos">
-        <h2>¿Quieres repasar estos pasos?</h2>
+      <details class="bloque-guia">
+        <summary><h2>Compartir a vuestro ritmo</h2></summary>
+        <p>
+          En Compartir puedes ver con quién compartes la agenda y qué personas y planes puede consultar o editar cada adulto.
+          Los planes privados siguen siendo solo tuyos. Desde ahí también puedes invitar a otro adulto.
+        </p>
+      </details>
+
+      <details class="bloque-guia bloque-guia-primeros-pasos">
+        <summary><h2>¿Quieres repasar estos pasos?</h2></summary>
         <p>Puedes revisar la bienvenida cuando quieras. Tu nombre aparecerá guardado y podrás cambiarlo.</p>
         <a class="enlace-primeros-pasos" href="bienvenida.html?revisar=1">Revisar los primeros pasos</a>
-      </section>
+      </details>
     </div>
-    <p class="version-app">Atempo · versión 1.6.0</p>
+    <p class="version-app">Atempo · versión 1.7.0</p>
   </section>
 
   <!-- FORMULARIO NUEVA PERSONA -->
   <dialog class="emergente-nueva-persona" id="emergente-nueva-persona" aria-labelledby="titulo-emergente-nueva-persona">
-    <h2 id="titulo-emergente-nueva-persona">Añade una nueva persona</h2>
+    <h2 id="titulo-emergente-nueva-persona">Añade una persona</h2>
 
     <form class="introducir-datos-persona" id="formulario-nueva-persona">
-
+      <section class="grupo-form-actividad grupo-form-persona" aria-labelledby="titulo-grupo-persona">
+      <h3 id="titulo-grupo-persona">Su perfil</h3>
+      <div class="fila-form-actividad">
       <label for="nombre">Nombre</label>
       <input type="text" id="nombre" name="nombre" required />
-
+      </div>
+      <div class="fila-form-actividad">
       <label for="color">Color</label>
       <select id="color" name="color" required>
         <option value="#c6afd0">Lila</option>
@@ -472,7 +507,8 @@
         <option value="#EDE7A9">Lima</option>
 
       </select>
-
+      </div>
+      <div class="fila-form-actividad">
       <label for="icono">Icono</label>
       <select id="icono" name="icono" required>
         <option value="" selected disabled>Elige un icono</option>
@@ -486,12 +522,20 @@
         <option value="abuela">Abuela</option>
 
       </select>
+      </div>
+      </section>
 
       <p class="mensaje-error-formulario" id="mensaje-error-persona" role="alert" hidden></p>
 
-      <button type="submit" id="boton-guardar-persona">Guardar</button>
+      <button type="submit" id="boton-guardar-persona">Guardar persona</button>
     </form>
 
+    <div class="acciones-eliminar-persona" id="acciones-eliminar-persona" hidden>
+      <button class="boton-eliminar-persona" id="boton-eliminar-persona" type="button">
+        Eliminar persona
+      </button>
+      <p class="ayuda-formulario" id="ayuda-eliminar-persona" hidden>Solo quien creó esta ficha puede eliminarla.</p>
+    </div>
     <button class="boton-cerrar-emergente" id="boton-cerrar-emergente" type="button">
       Cerrar
     </button>
@@ -507,18 +551,22 @@
     </h2>
 
     <form class="form-anadir-actividad" id="form-anadir-actividad">
-
-      <label for="elige-persona">Elige persona </label>
+      <section class="grupo-form-actividad grupo-form-plan" aria-labelledby="titulo-grupo-plan">
+      <h3 id="titulo-grupo-plan">El plan</h3>
+      <div class="fila-form-actividad">
+      <label for="elige-persona">Persona</label>
       <select id="elige-persona" name="persona" required>
         <option value="" selected disabled>Elige una persona</option>
 
       </select>
-
+      </div>
+      <div class="fila-form-actividad">
       <label for="boton-elegir-actividad">Actividad</label>
       <button class="boton-elegir-actividad" id="boton-elegir-actividad" type="button" aria-expanded="false"
         aria-controls="menu-actividades">
         Elige una actividad
       </button>
+      </div>
 
       <div class="menu-actividades" id="menu-actividades" hidden>
         <label for="buscar-actividad">Buscar actividad</label>
@@ -536,10 +584,15 @@
         <input type="text" id="nombre-actividad-personalizada" name="nombrePersonalizado"
           placeholder="Por ejemplo, reunión del colegio" />
       </div>
+      </section>
 
-      <label for="elige-fecha">Fecha inicio</label>
+      <section class="grupo-form-actividad grupo-form-cuando" aria-labelledby="titulo-grupo-cuando">
+      <h3 id="titulo-grupo-cuando">Cuándo</h3>
+      <div class="fila-form-actividad">
+      <label for="elige-fecha">Fecha</label>
       <input type="date" id="elige-fecha" name="fecha" required />
-
+      </div>
+      <div class="fila-form-actividad">
       <label for="elige-recurrencia">Recurrencia</label>
       <select id="elige-recurrencia" name="recurrencia" required>
         <option value="puntual">Puntual</option>
@@ -547,6 +600,7 @@
         <option value="mensual">Mensual</option>
         <option value="anual">Anual</option>
       </select>
+      </div>
 
       <p class="ayuda-formulario aviso-recurrencia-mensual" id="aviso-recurrencia-mensual" aria-live="polite" hidden>
         No todos los meses tienen ese día. En esos casos, la actividad aparecerá el último día del mes. Consulta la guía
@@ -579,7 +633,11 @@
           <input type="time" id="elige-hora-fin" name="horaFin" />
         </div>
       </div>
+      </section>
 
+      <section class="grupo-form-actividad grupo-form-detalles" aria-labelledby="titulo-grupo-detalles">
+      <h3 id="titulo-grupo-detalles">Detalles</h3>
+      <div class="fila-form-actividad">
       <label for="elige-aviso">Avisarme</label>
       <select id="elige-aviso" name="aviso" required>
         <option value="sin-aviso">Sin aviso</option>
@@ -587,6 +645,7 @@
         <option value="un-dia-antes">1 día antes</option>
         <option value="hora-concreta">A una hora concreta</option>
       </select>
+      </div>
 
       <div class="opciones-hora-aviso" id="opciones-hora-aviso" hidden>
         <label for="hora-aviso" id="etiqueta-hora-aviso">Hora del aviso</label>
@@ -608,12 +667,16 @@
 
       <label for="introduce-anotacion">Escribe tu recordatorio </label>
       <input type="text" id="introduce-anotacion" name="recordatorio" />
+      </section>
 
       <p class="mensaje-error-formulario" id="mensaje-error-actividad" role="alert" hidden></p>
 
-      <button type="submit" id="boton-guardar-actividad">Guardar</button>
+      <button type="submit" id="boton-guardar-actividad">Guardar actividad</button>
     </form>
 
+    <div class="acciones-eliminar-actividad" id="acciones-eliminar-actividad" hidden>
+      <button class="boton-eliminar-actividad" id="boton-eliminar-actividad" type="button">Eliminar actividad</button>
+    </div>
     <button class="boton-cerrar-emergente" id="boton-cerrar-actividad" type="button">
       Cerrar
     </button>
@@ -667,7 +730,7 @@
       </button>
     </nav>
 
-    <p class="version-app version-app-menu">Atempo · versión 1.6.0</p>
+    <p class="version-app version-app-menu">Atempo · versión 1.7.0</p>
 
     <button class="boton-cerrar-menu" id="boton-cerrar-menu" type="button">
       Cerrar
@@ -740,6 +803,7 @@
   <script src="js/actividades.js"></script>
   <script src="js/formulario-actividades.js"></script>
   <script src="js/calendario.js"></script>
+  <script src="js/panel-persona.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/guia.js"></script>
   <script src="js/instalacion.js"></script>

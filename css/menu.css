@@ -146,9 +146,10 @@
   border: 1px solid var(--gris);
   border-radius: 12px;
   color: var(--ciruela);
-  background: var(--white);
+  background-color: var(--white);
   font: inherit;
 }
+.formulario-notificaciones select { padding-right: 40px; }
 
 .opciones-resumen-diario {
   display: grid;

@@ -24,6 +24,8 @@ function cerrarDialogosDeNavegacion() {
 }
 
 function mostrarInicioDesdeHistorial() {
+  const retornoPersona = cerrarPanelPersona();
+  cerrarPanelDia({ inmediato: true, devolverFoco: false });
   pantallaPersonas.hidden = true;
   pantallaCompartir.hidden = true;
   cerrarDialogosDeNavegacion();
@@ -33,16 +35,18 @@ function mostrarInicioDesdeHistorial() {
   fichaPersona.hidden = true;
   fichaActividad.hidden = true;
   pantallaGuia.hidden = true;
+  return retornoPersona;
 }
 
 function mostrarPantallaDesdeHistorial(estado) {
   const pantalla = estado?.pantalla || "inicio";
 
-  mostrarInicioDesdeHistorial();
+  const retornoPersona = mostrarInicioDesdeHistorial();
   if (pantalla === "personas") {
     pantallaInicio.hidden = true;
     pantallaPersonas.hidden = false;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: retornoPersona?.origen === "personas" ? retornoPersona.y : 0, behavior: "instant" });
+    retornoPersona?.foco?.focus({ preventScroll: true });
     return;
   }
 
@@ -60,6 +64,9 @@ function mostrarPantallaDesdeHistorial(estado) {
   }
 
   if (pantalla === "persona") {
+    pantallaInicio.hidden = true;
+    pantallaPersonas.hidden = false;
+    window.scrollTo({ top: estado.origenPersona === "personas" ? estado.scrollPersona || 0 : 0, behavior: "instant" });
     abrirFichaPersona(estado.idPersona, false);
     return;
   }
@@ -92,6 +99,13 @@ function mostrarPantallaDesdeHistorial(estado) {
     pantallaInicio.hidden = true;
     pantallaGuia.hidden = false;
     window.scrollTo(0, 0);
+  }
+  if (pantalla === "inicio") {
+    window.scrollTo({ top: estado?.scrollInicio ?? (retornoPersona?.origen === "inicio" ? retornoPersona.y : 0), behavior: "instant" });
+    if (retornoPersona?.origen === "inicio") {
+      [...listaPersonas.querySelectorAll("[data-id]")]
+        .find(boton => boton.dataset.id === String(retornoPersona.id))?.focus({ preventScroll: true });
+    }
   }
 }
 

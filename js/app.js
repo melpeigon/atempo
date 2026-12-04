@@ -105,7 +105,6 @@ const pantallaPersonasDesdeApp = document.querySelector("#pantalla-personas");
 const pantallaInicio = document.querySelector("#pantalla-inicio");
 const fichaPersona = document.querySelector("#ficha-persona");
 const contenidoFichaPersona = document.querySelector("#contenido-ficha-persona");
-const botonVolverInicio = document.querySelector("#boton-volver-inicio");
 const botonEliminarPersona = document.querySelector("#boton-eliminar-persona");
 const botonEditarPersona = document.querySelector("#boton-editar-persona");
 const tituloEmergentePersona = document.querySelector("#titulo-emergente-nueva-persona");
@@ -155,13 +154,14 @@ function aceptarConfirmacion() {
 
 function abrirEmergenteNuevaPersona() {
   idPersonaEnEdicion = null;
+  document.querySelector("#acciones-eliminar-persona").hidden = true;
 
   formularioNuevaPersona.reset();
   mensajeErrorPersona.hidden = true;
 
-  tituloEmergentePersona.textContent = "Añade una nueva persona";
+  tituloEmergentePersona.textContent = "Añade una persona";
 
-  botonGuardarPersona.textContent = "Guardar";
+  botonGuardarPersona.textContent = "Guardar persona";
 
   emergenteNuevaPersona.showModal();
 }
@@ -181,28 +181,8 @@ function abrirFichaPersona(idPersona, guardarEnHistorial = true) {
 
   botonAnadirActividadPersona.disabled = false;
   botonEditarPersona.disabled = false;
-  botonEliminarPersona.hidden = false;
-  botonEliminarPersona.disabled = !puedeEliminarPersonaActual(personaSeleccionada);
-  botonEliminarPersona.title = puedeEliminarPersonaActual(personaSeleccionada)
-    ? "Eliminar esta persona y sus actividades"
-    : "Solo quien creó esta ficha puede eliminarla";
 
   contenidoFichaPersona.replaceChildren();
-
-  const avatarFichaPersona = document.createElement("div");
-  avatarFichaPersona.classList.add("avatar-ficha-persona");
-  avatarFichaPersona.style.backgroundColor = personaSeleccionada.color;
-
-  const iconoFichaPersona = document.createElement("img");
-  iconoFichaPersona.src = rutasIconos[personaSeleccionada.icono];
-  iconoFichaPersona.alt = "";
-
-  if (personaSeleccionada.compartida) {
-    avatarFichaPersona.append(crearInsigniaCompartida());
-  }
-
-  const nombreFichaPersona = document.createElement("h2");
-  nombreFichaPersona.textContent = personaSeleccionada.nombre;
 
   const avisoBorradoPersona = document.createElement("p");
   avisoBorradoPersona.className = "aviso-borrado-persona";
@@ -253,134 +233,109 @@ function abrirFichaPersona(idPersona, guardarEnHistorial = true) {
 
     listaProximasActividades.append(mensajeSinActividades);
   } else {
-    let indiceProximaActividad = 0;
+    listaProximasActividades.classList.add("cronologia-persona");
+    listaProximasActividades.style.setProperty("--color-persona", personaSeleccionada.color);
+    let mostrandoTodas = false;
 
-    for (const proximaActividad of proximasActividades) {
-      const tarjetaProximaActividad = document.createElement("button");
-      tarjetaProximaActividad.type = "button";
-      tarjetaProximaActividad.classList.add("tarjeta-proxima-actividad");
+    function mostrarPlanesPersona() {
+      listaProximasActividades.replaceChildren();
+      const visibles = mostrandoTodas ? proximasActividades : proximasActividades.slice(0, 3);
+      let claveMesAnterior = null;
+      let grupoMes;
 
-      if (indiceProximaActividad >= 3) {
-        tarjetaProximaActividad.classList.add("actividad-proxima-adicional");
-        tarjetaProximaActividad.hidden = true;
+      for (const { actividad, proximaFecha } of visibles) {
+        const claveMes = `${proximaFecha.getFullYear()}-${proximaFecha.getMonth()}`;
+
+        if (claveMes !== claveMesAnterior) {
+          grupoMes = document.createElement("section");
+          grupoMes.className = "mes-planes-persona";
+          const tituloMes = document.createElement("h4");
+          tituloMes.className = "titulo-mes-persona";
+          tituloMes.textContent = proximaFecha.toLocaleDateString("es-ES", {
+            month: "long", year: "numeric",
+          });
+          grupoMes.append(tituloMes);
+          listaProximasActividades.append(grupoMes);
+          claveMesAnterior = claveMes;
+        }
+
+        const tarjeta = document.createElement("button");
+        tarjeta.type = "button";
+        tarjeta.className = "tarjeta-proxima-actividad";
+        tarjeta.addEventListener("click", () => {
+          abrirFichaActividad(actividad.id, "persona", true, convertirFechaAFormatoInput(proximaFecha));
+        });
+
+        const horario = document.createElement("span");
+        horario.className = "horario-plan-persona";
+        const horas = document.createElement("span");
+        horas.className = "horas-plan-persona";
+        const horaInicio = document.createElement("span");
+        horaInicio.textContent = actividad.hora;
+        horas.append(horaInicio);
+        if (actividad.horaFin) {
+          const horaFin = document.createElement("span");
+          horaFin.className = "hora-fin-plan-persona";
+          horaFin.textContent = `–${actividad.horaFin}`;
+          horas.append(horaFin);
+        }
+        const dia = document.createElement("span");
+        dia.className = "fecha-planes-persona";
+        dia.textContent = proximaFecha.toLocaleDateString("es-ES", {
+          weekday: "long", day: "numeric",
+        });
+        horario.append(horas, dia);
+
+        const icono = document.createElement("span");
+        icono.className = "icono-proxima-actividad";
+        const imagen = document.createElement("img");
+        imagen.src = rutasIconosActividades[actividad.actividad];
+        imagen.alt = "";
+        icono.append(imagen);
+
+        const nombre = document.createElement("span");
+        nombre.className = "nombre-proxima-actividad";
+        nombre.textContent = obtenerNombreActividad(actividad);
+        tarjeta.append(horario, icono, nombre);
+        grupoMes.append(tarjeta);
       }
 
-      tarjetaProximaActividad.addEventListener("click", function () {
-        abrirFichaActividad(
-          proximaActividad.actividad.id,
-          "persona",
-          true,
-          convertirFechaAFormatoInput(proximaActividad.proximaFecha)
-        );
-      });
-
-      tarjetaProximaActividad.style.setProperty(
-        "--color-persona",
-        personaSeleccionada.color
-      );
-
-      const iconoProximaActividad = document.createElement("div");
-      iconoProximaActividad.classList.add("icono-proxima-actividad");
-
-      const imagenProximaActividad = document.createElement("img");
-      imagenProximaActividad.src =
-        rutasIconosActividades[proximaActividad.actividad.actividad];
-      imagenProximaActividad.alt = "";
-
-      const informacionProximaActividad = document.createElement("div");
-      informacionProximaActividad.classList.add("informacion-proxima-actividad");
-
-      const nombreProximaActividad = document.createElement("p");
-      nombreProximaActividad.classList.add("nombre-proxima-actividad");
-      nombreProximaActividad.textContent = obtenerNombreActividad(
-        proximaActividad.actividad
-      );
-
-      const fechaProximaActividad = document.createElement("p");
-      fechaProximaActividad.classList.add("fecha-proxima-actividad");
-      fechaProximaActividad.textContent =
-        `${proximaActividad.proximaFecha.toLocaleDateString("es-ES", {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-        })} · ${proximaActividad.actividad.horaFin
-          ? `${proximaActividad.actividad.hora}–${proximaActividad.actividad.horaFin}`
-          : proximaActividad.actividad.hora}`;
-
-      iconoProximaActividad.append(imagenProximaActividad);
-      informacionProximaActividad.append(
-        nombreProximaActividad,
-        fechaProximaActividad
-      );
-      tarjetaProximaActividad.append(
-        iconoProximaActividad,
-        informacionProximaActividad
-      );
-      listaProximasActividades.append(tarjetaProximaActividad);
-      indiceProximaActividad++;
+      if (proximasActividades.length > 3) {
+        const botonVerTodas = document.createElement("button");
+        botonVerTodas.type = "button";
+        botonVerTodas.className = "boton-ver-todas-actividades";
+        botonVerTodas.textContent = mostrandoTodas
+          ? "Ver solo las próximas 3"
+          : `Ver todas (${proximasActividades.length})`;
+        botonVerTodas.setAttribute("aria-expanded", String(mostrandoTodas));
+        botonVerTodas.addEventListener("click", () => {
+          mostrandoTodas = !mostrandoTodas;
+          mostrarPlanesPersona();
+          listaProximasActividades.querySelector(".boton-ver-todas-actividades").focus({ preventScroll: true });
+        });
+        listaProximasActividades.append(botonVerTodas);
+      }
     }
 
-    if (proximasActividades.length > 3) {
-      const botonVerTodas = document.createElement("button");
-      botonVerTodas.type = "button";
-      botonVerTodas.classList.add("boton-ver-todas-actividades");
-      botonVerTodas.textContent = `Ver todas (${proximasActividades.length})`;
-      botonVerTodas.setAttribute("aria-expanded", "false");
-
-      let mostrandoTodas = false;
-
-      botonVerTodas.addEventListener("click", function () {
-        mostrandoTodas = !mostrandoTodas;
-
-        const tarjetasAdicionales =
-          listaProximasActividades.querySelectorAll(
-            ".actividad-proxima-adicional"
-          );
-
-        for (const tarjeta of tarjetasAdicionales) {
-          tarjeta.hidden = !mostrandoTodas;
-        }
-
-        botonVerTodas.setAttribute(
-          "aria-expanded",
-          String(mostrandoTodas)
-        );
-
-        if (mostrandoTodas) {
-          botonVerTodas.textContent = "Ver solo las próximas 3";
-        } else {
-          botonVerTodas.textContent =
-            `Ver todas (${proximasActividades.length})`;
-        }
-      });
-
-      listaProximasActividades.append(botonVerTodas);
-    }
+    mostrarPlanesPersona();
   }
 
+  const cabeceraPlanes = document.createElement("div");
+  cabeceraPlanes.className = "cabecera-planes-persona";
+  cabeceraPlanes.append(tituloProximasActividades, botonAnadirActividadPersona);
   seccionProximasActividades.append(
-    tituloProximasActividades,
+    cabeceraPlanes,
     listaProximasActividades
   );
 
   idPersonaSeleccionada = idPersona;
 
-  avatarFichaPersona.append(iconoFichaPersona);
-
   contenidoFichaPersona.append(
-    avatarFichaPersona,
-    nombreFichaPersona,
     avisoBorradoPersona,
     seccionProximasActividades
   );
 
-  pantallaInicio.hidden = true;
-  pantallaPersonasDesdeApp.hidden = true;
-  fichaPersona.hidden = false;
-
-  if (guardarEnHistorial) {
-    registrarPantalla("persona", { idPersona: idPersona });
-  }
+  abrirPanelPersona(guardarEnHistorial);
 }
 
 function editarPersonaSeleccionada() {
@@ -393,6 +348,13 @@ function editarPersonaSeleccionada() {
   }
 
   idPersonaEnEdicion = personaSeleccionada.id;
+  const puedeEliminar = puedeEliminarPersonaActual(personaSeleccionada);
+  document.querySelector("#acciones-eliminar-persona").hidden = false;
+  document.querySelector("#ayuda-eliminar-persona").hidden = puedeEliminar;
+  botonEliminarPersona.disabled = !puedeEliminar;
+  botonEliminarPersona.title = puedeEliminar
+    ? "Eliminar esta persona y sus actividades"
+    : "Solo quien creó esta ficha puede eliminarla";
 
   formularioNuevaPersona.elements.nombre.value =
     personaSeleccionada.nombre;
@@ -416,8 +378,9 @@ function volverInicio() {
 }
 
 function eliminarPersonaSeleccionada() {
+  if (idPersonaEnEdicion === null) return;
   const indicePersona = personas.findIndex(function (persona) {
-    return persona.id === idPersonaSeleccionada;
+    return persona.id === idPersonaEnEdicion;
   });
 
   if (indicePersona === -1) {
@@ -469,6 +432,8 @@ function eliminarPersonaSeleccionada() {
       return;
     }
 
+    cerrarEmergenteNuevaPersona();
+    idPersonaEnEdicion = null;
     personas.splice(indicePersona, 1);
 
     for (let indice = actividades.length - 1; indice >= 0; indice--) {
@@ -589,6 +554,9 @@ async function guardarNuevaPersona(evento) {
 }
 
 function renderizarPersonas() {
+  // Aparta la ficha reutilizable antes de reconstruir las tarjetas de la lista.
+  const fichaAbierta = typeof prepararRenderPersonas === "function"
+    ? prepararRenderPersonas() : null;
   listaPersonas.replaceChildren();
   listaPersonasCompleta.replaceChildren();
   botonPersona.disabled = false;
@@ -626,12 +594,25 @@ function renderizarPersonas() {
 
     listaPersonas.append(tarjetaPersona);
 
+    const tarjetaCompleta = document.createElement("article");
+    tarjetaCompleta.className = "tarjeta-persona-desplegable";
+    const detallePersona = document.createElement("div");
+    detallePersona.className = "detalle-persona-desplegable";
+    detallePersona.id = `detalle-persona-${persona.id}`;
+    detallePersona.hidden = true;
+
     const filaPersona = document.createElement("button");
     filaPersona.type = "button";
     filaPersona.className = "fila-persona-completa";
     filaPersona.dataset.id = persona.id;
-    filaPersona.setAttribute("aria-label", `Abrir ficha de ${persona.nombre}`);
+    filaPersona.id = `cabecera-persona-${persona.id}`;
+    filaPersona.setAttribute("aria-controls", detallePersona.id);
+    filaPersona.setAttribute("aria-expanded", "false");
     filaPersona.addEventListener("click", function () {
+      if (filaPersona.getAttribute("aria-expanded") === "true") {
+        bajarPanelPersona();
+        return;
+      }
       abrirFichaPersona(persona.id);
     });
 
@@ -667,12 +648,15 @@ function renderizarPersonas() {
     const flechaPersona = document.createElement("span");
     flechaPersona.className = "flecha-persona-completa";
     flechaPersona.setAttribute("aria-hidden", "true");
-    flechaPersona.textContent = "›";
 
     etiquetasPersona.append(tipoCompleto, compartirCompleto);
     informacionPersona.append(nombreCompleto, etiquetasPersona);
     filaPersona.append(avatarCompleto, informacionPersona, flechaPersona);
-    listaPersonasCompleta.append(filaPersona);
+    tarjetaCompleta.append(filaPersona, detallePersona);
+    listaPersonasCompleta.append(tarjetaCompleta);
+  }
+  if (fichaAbierta && personas.some(persona => persona.id === fichaAbierta)) {
+    abrirFichaPersona(fichaAbierta, false);
   }
 }
 
@@ -683,7 +667,6 @@ botonAnadirPersonaLista.addEventListener("click", abrirEmergenteNuevaPersona);
 
 formularioNuevaPersona.addEventListener("submit", guardarNuevaPersona);
 
-botonVolverInicio.addEventListener("click", volverInicio);
 botonEliminarPersona.addEventListener("click", eliminarPersonaSeleccionada);
 botonEditarPersona.addEventListener("click", editarPersonaSeleccionada);
 

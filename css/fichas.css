@@ -2,11 +2,6 @@
    FICHAS DE PERSONA Y ACTIVIDAD
    ========================================================= */
 
-.ficha-persona {
-  gap: 24px;
-  align-items: center;
-}
-
 .boton-volver {
   align-self: flex-start;
   border: 0;
@@ -17,12 +12,12 @@
 }
 
 #contenido-ficha-persona {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 16px;
-  margin-top: 48px;
-  text-align: center;
+  text-align: left;
 }
 
 .aviso-borrado-persona {
@@ -30,22 +25,6 @@
   color: var(--texto-secundario);
   font-size: 13px;
   line-height: 1.45;
-}
-
-.avatar-ficha-persona {
-  width: 132px;
-  height: 132px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: visible;
-  border-radius: 50%;
-}
-
-.avatar-ficha-persona img {
-  width: 96px;
-  height: 96px;
-  object-fit: contain;
 }
 
 .proximas-actividades-persona {
@@ -137,146 +116,113 @@
 }
 
 .ficha-actividad {
-  gap: 24px;
+  gap: 32px;
+  padding-inline: 20px;
+  background: var(--white);
+}
+.ficha-actividad.app-shell,
+.con-menu-inferior .ficha-actividad.app-shell { padding-bottom: 0; }
+
+.cabecera-pagina-actividad,
+.titulo-pagina-actividad {
+  display: flex;
   align-items: center;
+  gap: 8px;
 }
-
-#contenido-ficha-actividad {
-  width: 100%;
-  padding-top: 8px;
-  --color-persona: var(--lila);
+.cabecera-pagina-actividad { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.titulo-pagina-actividad { min-width: 0; }
+.titulo-pagina-actividad h1 { font-size: clamp(26px, 8vw, 36px); }
+.cabecera-pagina-actividad .boton-volver {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 0 8px 8px;
+  font-size: 13px;
 }
-
-.cabecera-ficha-actividad {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 82px;
-  align-items: center;
-  gap: 18px;
-}
-
-.titulo-ficha-actividad {
-  min-width: 0;
-}
-
-.titulo-ficha-actividad h2 {
-  font-size: 30px;
-}
-
-.icono-ficha-actividad {
-  width: 82px;
-  height: 82px;
+.simbolo-ficha-actividad {
   display: grid;
   place-items: center;
-  overflow: hidden;
+  flex-shrink: 0;
+  width: clamp(36px, 11vw, 48px);
+  aspect-ratio: 1;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6vw, 28px);
+  line-height: 1;
+}
+.simbolo-ficha-actividad img,
+.simbolo-ficha-actividad > span { grid-area: 1 / 1; }
+.simbolo-ficha-actividad img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.panel-ficha-actividad {
+  flex: 1 0 auto;
+  min-width: 0;
+  margin-inline: -20px;
+  padding: 32px 24px calc(116px + env(safe-area-inset-bottom));
+  border-radius: 60px 60px 0 0;
+  background: var(--crema);
+  box-shadow: 0 -4px 10px rgb(80 65 82 / 14%);
+}
+#contenido-ficha-actividad {
+  width: 100%;
+  --color-persona: var(--lila);
+}
+.cabecera-ficha-actividad {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.titulo-ficha-actividad { min-width: 0; overflow-wrap: anywhere; }
+.titulo-ficha-actividad h2 { font-size: clamp(23px, 6vw, 28px); }
+.icono-ficha-actividad {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   background: var(--color-persona);
 }
-
-.icono-ficha-actividad img {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-}
-
-.persona-ficha-actividad {
-  margin-top: 5px;
-  font-size: 18px;
-  font-weight: 700;
-}
+.icono-ficha-actividad img { width: 60%; height: 60%; object-fit: contain; }
+.persona-ficha-actividad { margin-top: 6px; font-size: 14px; }
 
 .horario-ficha-actividad {
-  margin-top: 30px;
+  margin: 28px 0 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  gap: 22px;
 }
-
 .dato-ficha-actividad {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 9px;
+  position: relative;
   min-width: 0;
+  padding-left: 24px;
   text-align: left;
 }
-
-.horario-ficha-actividad .dato-ficha-actividad {
-  width: 100%;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-persona);
+.dato-ficha-actividad::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-persona);
 }
-
-.horario-ficha-actividad .dato-ficha-actividad:first-child {
-  border-top: 1px solid var(--color-persona);
-}
-
-.dato-ficha-actividad img {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  object-fit: contain;
-}
-
-.dato-ficha-actividad p {
-  margin: 0;
-}
-
-.fecha-ficha-actividad p {
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.hora-ficha-actividad {
-  justify-content: flex-start;
-}
-
-.hora-ficha-actividad img {
-  width: 26px;
-  height: 26px;
-}
-
-.hora-ficha-actividad p {
-  font-size: 28px;
+.dato-ficha-actividad dt {
+  margin: 0 0 5px;
+  font-size: 11px;
   font-weight: 700;
-}
-
-.recurrencia-ficha-actividad {
-  margin-top: 0;
-}
-
-.recurrencia-ficha-actividad p {
-  font-size: 15px;
-  line-height: 1.4;
-  opacity: 0.75;
-}
-
-.aviso-ficha-actividad p {
-  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   line-height: 1.4;
 }
-
-.recordatorio-ficha-actividad {
-  width: 100%;
-  margin-top: 20px;
-  padding: 14px 16px;
-  justify-content: flex-start;
-  border-radius: 16px;
-  background: color-mix(
-    in srgb,
-    var(--color-persona) 32%,
-    var(--white)
-  );
-}
-
-.recordatorio-ficha-actividad img {
-  width: 24px;
-  height: 24px;
-}
-
-.recordatorio-ficha-actividad p {
+.dato-ficha-actividad dd {
+  margin: 0;
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
+.hora-ficha-actividad dd { font-size: 22px; font-weight: 500; }
+.recordatorio-ficha-actividad { margin-top: 4px; }
+.recordatorio-ficha-actividad dd { white-space: pre-wrap; }
 
 .boton-editar-persona,
 .boton-eliminar-persona,
@@ -321,6 +267,25 @@
   min-width: 0;
   flex: 1;
 }
+
+.ficha-actividad .botones-ficha-actividad {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.ficha-actividad .boton-editar-actividad {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.ficha-actividad .boton-editar-actividad[hidden] { display: none; }
+.boton-editar-actividad svg { flex-shrink: 0; }
+.ficha-actividad .boton-editar-actividad:active { transform: scale(0.98); }
 
 .boton-anadir-actividad-persona {
   width: 100%;
