@@ -174,7 +174,16 @@
         </nav>
 
         <div class="carrusel-planes-dias" id="carrusel-planes-dias"
-          aria-label="Planes del día seleccionado y del siguiente">
+          aria-label="Planes del día anterior, seleccionado y siguiente">
+          <article class="tarjeta-dia-agenda tarjeta-dia-agenda-anterior" aria-label="Planes del día anterior">
+            <div class="cabecera-dia-siguiente">
+              <h3 id="titulo-dia-anterior">Ayer</h3>
+              <span id="numero-planes-dia-anterior">0 Planes</span>
+            </div>
+            <p class="mensaje-sin-planes" id="mensaje-sin-planes-anterior" hidden></p>
+            <div class="lista-actividades-hoy" id="lista-actividades-anterior"></div>
+          </article>
+
           <article class="tarjeta-dia-agenda tarjeta-dia-agenda-actual" aria-label="Planes del día seleccionado">
             <p class="mensaje-sin-planes mensaje-vacio" id="mensaje-sin-planes">Todavía no hay planes. Cuando añadas una
               actividad, aparecerá aquí.</p>
@@ -448,7 +457,7 @@
       <details class="bloque-guia">
         <summary><h2>Hoy a mano. Lo demás, en el calendario.</h2></summary>
         <p>
-          En Hoy encontrarás los planes del día ordenados por hora y podrás deslizar para ver los días siguientes. En el calendario podrás moverte entre meses
+          En Hoy encontrarás los planes del día ordenados por hora y podrás deslizar para ver los días anteriores o siguientes. En el calendario podrás moverte entre meses
           y tocar cualquier parte de un día para ver sus planes. Desde esa lista puedes abrir cada actividad.
         </p>
 

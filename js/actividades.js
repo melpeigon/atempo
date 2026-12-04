@@ -125,12 +125,14 @@ const listaActividadesHoy = document.querySelector("#lista-actividades-hoy");
 const diasCalendarioHorizontal = document.querySelector("#dias-calendario-horizontal");
 const tituloPlanesHoy = document.querySelector("#titulo-planes-hoy");
 const carruselPlanesDias = document.querySelector("#carrusel-planes-dias");
+const tituloDiaAnterior = document.querySelector("#titulo-dia-anterior");
+const numeroPlanesDiaAnterior = document.querySelector("#numero-planes-dia-anterior");
+const mensajeSinPlanesAnterior = document.querySelector("#mensaje-sin-planes-anterior");
+const listaActividadesAnterior = document.querySelector("#lista-actividades-anterior");
 const tituloDiaSiguiente = document.querySelector("#titulo-dia-siguiente");
 const numeroPlanesDiaSiguiente = document.querySelector("#numero-planes-dia-siguiente");
 const mensajeSinPlanesSiguiente = document.querySelector("#mensaje-sin-planes-siguiente");
 const listaActividadesSiguiente = document.querySelector("#lista-actividades-siguiente");
-
-let temporizadorDesplazamientoPlanes = null;
 
 let fechaAgendaSeleccionada = new Date();
 fechaAgendaSeleccionada.setHours(0, 0, 0, 0);
@@ -731,9 +733,16 @@ function textoContadorPlanes(cantidad) {
 function renderizarActividadesDeHoy() {
   actualizarTituloPlanesHoy();
 
+  const fechaDiaAnterior = new Date(fechaAgendaSeleccionada);
+  fechaDiaAnterior.setDate(fechaDiaAnterior.getDate() - 1);
   const fechaDiaSiguiente = new Date(fechaAgendaSeleccionada);
   fechaDiaSiguiente.setDate(fechaDiaSiguiente.getDate() + 1);
 
+  const cantidadPlanesAnterior = renderizarContenidoDia(
+    fechaDiaAnterior,
+    listaActividadesAnterior,
+    mensajeSinPlanesAnterior
+  );
   const cantidadPlanesHoy = renderizarContenidoDia(
     fechaAgendaSeleccionada,
     listaActividadesHoy,
@@ -745,8 +754,18 @@ function renderizarActividadesDeHoy() {
     mensajeSinPlanesSiguiente
   );
 
+  numeroPlanesDiaAnterior.textContent = textoContadorPlanes(cantidadPlanesAnterior);
   numeroPlanesHoy.textContent = textoContadorPlanes(cantidadPlanesHoy);
   numeroPlanesDiaSiguiente.textContent = textoContadorPlanes(cantidadPlanesSiguiente);
+
+  const textoFechaAnterior = fechaDiaAnterior.toLocaleDateString("es-ES", {
+    weekday: "long",
+    day: "numeric",
+  });
+  tituloDiaAnterior.textContent = esMismoDia(fechaAgendaSeleccionada, new Date())
+    ? "Ayer"
+    : textoFechaAnterior.charAt(0).toLocaleUpperCase("es-ES") + textoFechaAnterior.slice(1);
+  mensajeSinPlanesAnterior.textContent = "No hay planes para este día.";
 
   if (esMismoDia(fechaAgendaSeleccionada, new Date())) {
     mensajeSinPlanes.textContent = "Todavía no hay planes. Cuando añadas una actividad, aparecerá aquí.";
@@ -764,27 +783,29 @@ function renderizarActividadesDeHoy() {
   }
 
   if (carruselPlanesDias) {
-    carruselPlanesDias.scrollLeft = 0;
+    const tarjetaAnterior = carruselPlanesDias.children[0];
+    const tarjetaActual = carruselPlanesDias.children[1];
+    carruselPlanesDias.scrollLeft = tarjetaActual.offsetLeft - tarjetaAnterior.offsetLeft;
   }
 }
 
-carruselPlanesDias?.addEventListener("scroll", function () {
-  window.clearTimeout(temporizadorDesplazamientoPlanes);
-  temporizadorDesplazamientoPlanes = window.setTimeout(function () {
-    const tarjetaSiguiente = carruselPlanesDias.children[1];
-    if (!tarjetaSiguiente) {
-      return;
-    }
+carruselPlanesDias?.addEventListener("scrollend", function () {
+  const tarjetas = [...carruselPlanesDias.children];
+  const centroVisible = carruselPlanesDias.scrollLeft + carruselPlanesDias.clientWidth / 2;
+  const indiceMasCercano = tarjetas.reduce((mejorIndice, tarjeta, indice) => {
+    const centroTarjeta = tarjeta.offsetLeft - tarjetas[0].offsetLeft + tarjeta.offsetWidth / 2;
+    const centroMejor = tarjetas[mejorIndice].offsetLeft - tarjetas[0].offsetLeft
+      + tarjetas[mejorIndice].offsetWidth / 2;
+    return Math.abs(centroTarjeta - centroVisible) < Math.abs(centroMejor - centroVisible)
+      ? indice : mejorIndice;
+  }, 1);
 
-    const inicioTarjetaSiguiente = tarjetaSiguiente.offsetLeft - carruselPlanesDias.offsetLeft;
-    if (carruselPlanesDias.scrollLeft < inicioTarjetaSiguiente * 0.45) {
-      return;
-    }
+  const diferenciaDias = indiceMasCercano - 1;
+  if (diferenciaDias === 0) return;
 
-    fechaAgendaSeleccionada.setDate(fechaAgendaSeleccionada.getDate() + 1);
-    renderizarCalendarioHorizontal();
-    renderizarActividadesDeHoy();
-  }, 140);
+  fechaAgendaSeleccionada.setDate(fechaAgendaSeleccionada.getDate() + diferenciaDias);
+  renderizarCalendarioHorizontal();
+  renderizarActividadesDeHoy();
 });
 
 function eliminarActividadSeleccionada() {

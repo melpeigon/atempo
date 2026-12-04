@@ -362,6 +362,7 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: manipulation;
 }
 
 .calendario-horizontal::-webkit-scrollbar {
@@ -450,6 +451,7 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: manipulation;
 }
 
 .carrusel-planes-dias::-webkit-scrollbar {

@@ -1,4 +1,4 @@
-const NOMBRE_CACHE = "atempo-v97";
+const NOMBRE_CACHE = "atempo-v98";
 
 const ARCHIVOS_PRINCIPALES = [
   "./",

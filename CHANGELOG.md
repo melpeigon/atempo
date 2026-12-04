@@ -9,7 +9,7 @@ qué cambió entre versiones.
 ### Añadido
 
 - En Hoy, una tira de días y tarjetas que permiten deslizar la agenda hacia los
-  días siguientes.
+  días anteriores y siguientes.
 - En Calendario, una ficha desplegable para consultar los planes de cualquier
   día al tocar su casilla.
 - En Personas, fichas desplegables con los próximos planes de cada perfil,
